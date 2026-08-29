@@ -2,6 +2,8 @@ export type LevelDefinition = {
   level: number;
   name: string;
   medal: string;
+  /** Emblema oficial CVE em níveis altos (7+). */
+  emblem?: "muted" | "gold";
   description: string;
   examsRequired: number;
 };
@@ -54,6 +56,7 @@ export const LEVELS: LevelDefinition[] = [
     level: 7,
     name: "Na Reta Final",
     medal: "🏁",
+    emblem: "muted",
     examsRequired: 6,
     description: "Seis simulados. Foco total até o fim do mês.",
   },
@@ -61,6 +64,7 @@ export const LEVELS: LevelDefinition[] = [
     level: 8,
     name: "Apto em Forma",
     medal: "✅",
+    emblem: "muted",
     examsRequired: 7,
     description: "Sete simulados. Nota e consistência alinhadas.",
   },
@@ -68,6 +72,7 @@ export const LEVELS: LevelDefinition[] = [
     level: 9,
     name: "Piloto da Turma",
     medal: "🪪",
+    emblem: "muted",
     examsRequired: 8,
     description: "Oito simulados. Referência pra galera.",
   },
@@ -75,8 +80,9 @@ export const LEVELS: LevelDefinition[] = [
     level: 10,
     name: "Lenda CVE",
     medal: "🥇",
+    emblem: "gold",
     examsRequired: 9,
-    description: "Nove ou mais simulados no mês. O topo.",
+    description: "Nove ou mais simulados no mês. Patente máxima — emblema CVE.",
   },
 ];
 

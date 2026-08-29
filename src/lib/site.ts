@@ -15,4 +15,4 @@ export const SITE_DESCRIPTION =
   "Simulados gamificados para o curso de Condutor de Veículo de Emergência. 30 questões, apto a partir de 21 acertos, ranking semanal.";
 
 /** Imagem de capa para compartilhamento (WhatsApp, redes sociais). */
-export const SITE_COVER_IMAGE = "/turmas/2026-turma-02.jpg";
+export const SITE_COVER_IMAGE = "/brand/cve-emblema.png";

@@ -1,7 +1,8 @@
 import { AppShell, Badge, Card, PageHeader } from "@/components/ui";
-import { NavLinks } from "@/components/nav-links";
 import { MedalLadder } from "@/components/medal-ladder";
+import { LevelMedal } from "@/components/level-medal";
 import { MonthlyChampionBanner } from "@/components/monthly-champion-banner";
+import { NavLinks } from "@/components/nav-links";
 import { UserLevelBadge } from "@/components/user-level-badge";
 import { requireActiveProfile } from "@/lib/auth";
 import { getLevelInfo, levelFromMonthlyExams } from "@/lib/levels";
@@ -116,9 +117,7 @@ export default async function MedalhasPage() {
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-2xl" aria-hidden>
-                    {levelInfo.medal}
-                  </span>
+                  <LevelMedal levelInfo={levelInfo} size="lg" />
                   <span className="font-semibold">{levelInfo.name}</span>
                   <UserLevelBadge level={currentLevel} showLabel={false} size="sm" />
                 </div>

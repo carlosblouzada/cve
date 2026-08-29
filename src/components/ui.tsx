@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CveLogo } from "@/components/cve-logo";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -14,15 +15,7 @@ export function AppShell({
       <div className="page-content">
         <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--header-bg)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5">
-            <Link
-              href="/dashboard"
-              className="group flex min-w-0 items-center gap-2.5"
-            >
-              <span className="signal-dot shrink-0" aria-hidden />
-              <span className="display truncate text-lg font-bold text-[var(--text)] transition group-hover:text-[var(--signal)] sm:text-xl">
-                CVE Simulados
-              </span>
-            </Link>
+            <CveLogo href="/dashboard" textClassName="text-lg sm:text-xl" />
             <div className="flex shrink-0 items-center gap-2">
               <ThemeToggle />
               {nav}
@@ -41,7 +34,12 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
-      <div className="page-content w-full max-w-md rise-in">{children}</div>
+      <div className="page-content w-full max-w-md rise-in">
+        <div className="mb-6 flex justify-center">
+          <CveLogo href="/" size={72} textClassName="text-2xl" />
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppShell, Badge, Button, Card, PageHeader } from "@/components/ui";
+import { LevelMedal } from "@/components/level-medal";
 import { NavLinks } from "@/components/nav-links";
 import { StudyReminderPanel } from "@/components/study-reminder-panel";
 import { StudyStreakCard } from "@/components/study-streak-card";
@@ -207,8 +208,9 @@ export default async function DashboardPage() {
               className="flex items-center justify-between gap-2 rounded-lg px-1 py-0.5 transition hover:bg-[var(--hover)]"
             >
               <span className="text-sm">Patente do mês</span>
-              <span className="font-semibold">
-                {levelInfo.medal} {levelInfo.name}
+              <span className="flex items-center gap-1.5 font-semibold">
+                <LevelMedal levelInfo={levelInfo} size="sm" />
+                {levelInfo.name}
               </span>
             </Link>
           </div>

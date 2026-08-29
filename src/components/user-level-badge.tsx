@@ -1,4 +1,5 @@
 import { getLevelInfo } from "@/lib/levels";
+import { LevelMedal } from "@/components/level-medal";
 import { cn } from "@/lib/utils";
 
 export function UserLevelBadge({
@@ -21,9 +22,9 @@ export function UserLevelBadge({
   }[size];
 
   const medalSize = {
-    sm: "text-sm",
-    md: "text-base",
-    lg: "text-xl",
+    sm: "sm" as const,
+    md: "md" as const,
+    lg: "lg" as const,
   }[size];
 
   return (
@@ -35,9 +36,7 @@ export function UserLevelBadge({
       )}
       title={`${info.name} · ${info.examsRequired} simulado${info.examsRequired !== 1 ? "s" : ""} no mês`}
     >
-      <span className={medalSize} aria-hidden>
-        {info.medal}
-      </span>
+      <LevelMedal levelInfo={info} size={medalSize} />
       {showLabel && <span>{info.name}</span>}
     </span>
   );

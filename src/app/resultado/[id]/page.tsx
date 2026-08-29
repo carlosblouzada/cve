@@ -1,10 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell, Badge, Button, Card } from "@/components/ui";
+import { CveEmblem } from "@/components/cve-emblem";
+import { LevelMedal } from "@/components/level-medal";
 import { NavLinks } from "@/components/nav-links";
+import { ShareResultButton } from "@/components/share-result-button";
 import { UserLevelBadge } from "@/components/user-level-badge";
 import { getAuthProfile, requireAuthUser } from "@/lib/auth";
 import { getLevelInfo, levelFromMonthlyExams } from "@/lib/levels";
+import { getSiteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import {
   PASS_SCORE,
@@ -15,6 +20,58 @@ import {
 import { cn, currentMonthStartISO, formatDuration } from "@/lib/utils";
 
 type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: attempt } = await supabase
+    .from("attempts")
+    .select("score, apto, question_count, mode, user_id")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!attempt || attempt.mode === "practice") {
+    return { title: "Resultado · CVE Simulados" };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name")
+    .eq("id", attempt.user_id)
+    .maybeSingle();
+
+  const firstName = profile?.full_name?.split(" ")[0] ?? "Aluno";
+  const total = attempt.question_count ?? 30;
+  const ogParams = new URLSearchParams({
+    score: String(attempt.score),
+    total: String(total),
+    apto: attempt.apto ? "1" : "0",
+    name: firstName,
+  });
+  const ogImage = `${getSiteUrl()}/api/og/resultado?${ogParams.toString()}`;
+
+  return {
+    title: `${firstName} — ${attempt.score}/${total} · CVE Simulados`,
+    openGraph: {
+      title: `${firstName} — ${attempt.score}/${total}`,
+      description: attempt.apto
+        ? "Apto no simulado oficial CVE"
+        : "Resultado do simulado oficial CVE",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: "Resultado do simulado CVE",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function ResultadoPage({ params }: Props) {
   const { id } = await params;
@@ -88,10 +145,29 @@ export default async function ResultadoPage({ params }: Props) {
 
   const levelInfo = getLevelInfo(levelAtAttempt);
 
+  let isFirstApto = false;
+  if (!isPractice && attempt.apto) {
+    const { count } = await supabase
+      .from("attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("mode", "exam")
+      .eq("apto", true);
+    isFirstApto = (count ?? 0) === 1;
+  }
+
+  const shareUrl = `${getSiteUrl()}/resultado/${id}`;
+  const shareName = profile?.full_name?.split(" ")[0] ?? "Aluno";
+
   return (
     <AppShell nav={<NavLinks isAdmin={profile?.role === "admin"} />}>
       <div className="space-y-6">
         <Card className="text-center">
+          {!isPractice && (
+            <div className="mb-4 flex justify-center">
+              <CveEmblem size={56} variant={attempt.apto ? "gold" : "muted"} />
+            </div>
+          )}
           {isPractice ? (
             <Badge>Treino · sem ranking</Badge>
           ) : (
@@ -123,12 +199,28 @@ export default async function ResultadoPage({ params }: Props) {
               <p className="mt-1 text-sm text-[var(--muted)]">
                 Corte para apto: {PASS_SCORE} acertos
               </p>
+              {isFirstApto && (
+                <Card className="mt-5 border-[color-mix(in_srgb,var(--ok)_40%,var(--line))] bg-[var(--ok-soft)]/25 text-left">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <CveEmblem variant="gold" size={64} />
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--ok)]">
+                        Conquista desbloqueada
+                      </p>
+                      <p className="display text-lg font-bold">
+                        Primeiro apto — emblema CVE
+                      </p>
+                      <p className="muted mt-1 text-sm">
+                        Você atingiu {PASS_SCORE}+ acertos pela primeira vez. Parabéns!
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              )}
               {isLatestExam && leveledUpMonthly && (
                 <Card className="mt-5 border-[color-mix(in_srgb,var(--signal)_35%,var(--line))] bg-[var(--signal-soft)]/30 text-left">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-3xl" aria-hidden>
-                      {levelInfo.medal}
-                    </span>
+                    <LevelMedal levelInfo={levelInfo} size="lg" />
                     <div>
                       <p className="text-sm font-semibold text-[var(--signal)]">
                         Evoluiu na patente do mês!
@@ -164,6 +256,15 @@ export default async function ResultadoPage({ params }: Props) {
                 <Link href="/medalhas">
                   <Button variant="secondary">Minhas patentes</Button>
                 </Link>
+                <ShareResultButton
+                  title={`${shareName} — ${attempt.score}/${total}`}
+                  text={
+                    attempt.apto
+                      ? `Passei no simulado CVE com ${attempt.score}/${total}!`
+                      : `Simulado CVE: ${attempt.score}/${total}`
+                  }
+                  url={shareUrl}
+                />
               </>
             )}
           </div>

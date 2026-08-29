@@ -1,4 +1,5 @@
 import { LEVELS, getLevelInfo } from "@/lib/levels";
+import { LevelMedal } from "@/components/level-medal";
 import { cn } from "@/lib/utils";
 
 function requirementLabel(examsRequired: number): string {
@@ -28,16 +29,17 @@ export function MedalLadder({ currentLevel }: { currentLevel: number }) {
 
             <div
               className={cn(
-                "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg ring-2",
+                "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2",
                 isCurrent
                   ? "bg-[var(--signal-soft)] ring-[var(--signal)]"
                   : unlocked
                     ? "bg-[var(--ink-elevated)] ring-[var(--signal)]/35"
-                    : "bg-[var(--ink-elevated)] ring-[var(--line)] grayscale",
+                    : "bg-[var(--ink-elevated)] ring-[var(--line)]",
+                !unlocked && !def.emblem && "grayscale",
               )}
               aria-hidden
             >
-              {def.medal}
+              <LevelMedal levelInfo={def} size="sm" />
             </div>
 
             <div
@@ -86,9 +88,7 @@ export function MedalLadderSummary({ currentLevel }: { currentLevel: number }) {
 
   return (
     <div className="flex items-center gap-3 text-sm">
-      <span className="text-2xl" aria-hidden>
-        {info.medal}
-      </span>
+      <LevelMedal levelInfo={info} size="lg" />
       <div>
         <p className="font-semibold">{info.name}</p>
         {next ? (

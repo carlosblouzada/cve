@@ -1,4 +1,5 @@
 import { Badge, Card } from "@/components/ui";
+import { CveEmblem } from "@/components/cve-emblem";
 import { UserLevelBadge } from "@/components/user-level-badge";
 import type { MonthlyChampionRow } from "@/lib/types";
 import { cn, formatMonthLabel } from "@/lib/utils";
@@ -69,10 +70,8 @@ export function MonthlyChampionBanner({
         </div>
 
         <div className="shrink-0 rounded-2xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--ink)_70%,transparent)] px-5 py-4 text-center sm:min-w-[9rem]">
-          <p className="text-3xl" aria-hidden>
-            🥇
-          </p>
-          <p className="display mt-1 text-3xl font-bold text-[var(--ok)]">
+          <CveEmblem size={40} variant="gold" className="mx-auto" />
+          <p className="display mt-2 text-3xl font-bold text-[var(--ok)]">
             {champion.exam_count}
           </p>
           <p className="muted text-[10px] font-semibold uppercase tracking-wider">

@@ -25,6 +25,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
@@ -35,9 +39,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: SITE_COVER_IMAGE,
-        width: 1200,
-        height: 900,
-        alt: "Turma 02 — Condutor de Veículo de Emergência 2026",
+        width: 512,
+        height: 512,
+        alt: "Emblema CVE — Condutor de Veículo de Emergência",
       },
     ],
   },

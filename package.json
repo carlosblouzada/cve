@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "setup:reminders": "node scripts/setup-reminders.mjs"
+    "setup:reminders": "node scripts/setup-reminders.mjs",
+    "import:cetve": "node scripts/import-cetve-from-html.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",

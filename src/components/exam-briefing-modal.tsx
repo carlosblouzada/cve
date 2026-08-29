@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button, Card } from "@/components/ui";
+import { CveEmblem } from "@/components/cve-emblem";
 import {
   EXAM_SIZE,
   EXAM_TIME_MINUTES,
@@ -21,13 +22,18 @@ export function ExamBriefingModal({ onStart }: { onStart: () => void }) {
         aria-hidden
       />
       <Card className="relative z-10 w-full max-w-lg rise-in shadow-2xl">
-        <p className="eyebrow">Antes de começar</p>
-        <h2
-          id="exam-briefing-title"
-          className="display mt-2 text-2xl font-bold"
-        >
-          Simulado oficial
-        </h2>
+        <div className="flex items-center gap-3">
+          <CveEmblem size={48} />
+          <div>
+            <p className="eyebrow">Antes de começar</p>
+            <h2
+              id="exam-briefing-title"
+              className="display mt-1 text-2xl font-bold"
+            >
+              Simulado oficial
+            </h2>
+          </div>
+        </div>
         <p className="muted mt-2 text-sm leading-relaxed">
           Leia as regras abaixo. O cronômetro só começa quando você clicar em{" "}
           <strong className="text-[var(--text)]">Iniciar prova</strong>.

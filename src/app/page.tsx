@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getAuthUser } from "@/lib/auth";
 import { Button, Card } from "@/components/ui";
 import { CohortCard } from "@/components/cohort-card";
+import { CveLogo } from "@/components/cve-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { COHORTS } from "@/lib/cohorts";
 
@@ -14,11 +15,14 @@ export default async function HomePage() {
         <ThemeToggle />
       </div>
       <div className="page-content w-full max-w-3xl text-center">
-        <p className="eyebrow rise-in mx-auto justify-center">
+        <div className="rise-in mx-auto flex justify-center">
+          <CveLogo href="/" size={88} textClassName="text-3xl sm:text-4xl" />
+        </div>
+        <p className="eyebrow rise-in-delay mx-auto mt-5 justify-center">
           Condutor de Veículo de Emergência
         </p>
-        <h1 className="display rise-in-delay mt-4 text-5xl font-bold sm:text-7xl">
-          CVE<span className="text-[var(--signal)]"> Simulados</span>
+        <h1 className="display rise-in-delay mt-3 text-4xl font-bold sm:text-5xl">
+          Treine a prova oficial
         </h1>
         <p className="muted rise-in-delay-2 mx-auto mt-5 max-w-xl text-base sm:text-lg">
           Treine a prova oficial com 30 questões. Apto a partir de 21 acertos.
