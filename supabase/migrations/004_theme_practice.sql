@@ -209,6 +209,7 @@ declare
   result jsonb;
   v_total int;
   v_count int;
+  v_theme question_theme;
 begin
   if auth.uid() is null then
     raise exception 'not authenticated';
@@ -217,14 +218,12 @@ begin
     raise exception 'inactive user';
   end if;
 
-  if p_theme not in (
-    'legislacao',
-    'direcao_defensiva',
-    'primeiros_socorros',
-    'relacionamento'
-  ) then
-    raise exception 'invalid theme';
-  end if;
+  begin
+    v_theme := p_theme::question_theme;
+  exception
+    when invalid_text_representation then
+      raise exception 'invalid theme';
+  end;
 
   if p_count is null or p_count < 10 or p_count > 30 then
     raise exception 'count must be between 10 and 30';
@@ -232,7 +231,7 @@ begin
 
   select count(*) into v_total
   from public.questions
-  where active = true and theme = p_theme;
+  where active = true and theme = v_theme;
 
   if v_total < 10 then
     raise exception 'not enough questions for theme';
@@ -245,7 +244,7 @@ begin
   from (
     select id, prompt, option_a, option_b, option_c, option_d, theme
     from public.questions
-    where active = true and theme = p_theme
+    where active = true and theme = v_theme
     order by random()
     limit v_count
   ) q;
@@ -274,20 +273,19 @@ declare
   v_is_correct boolean;
   v_qid uuid;
   v_sel char(1);
-  v_theme text;
+  v_theme question_theme;
+  v_expected question_theme;
 begin
   if auth.uid() is null then
     raise exception 'not authenticated';
   end if;
 
-  if p_theme not in (
-    'legislacao',
-    'direcao_defensiva',
-    'primeiros_socorros',
-    'relacionamento'
-  ) then
-    raise exception 'invalid theme';
-  end if;
+  begin
+    v_expected := p_theme::question_theme;
+  exception
+    when invalid_text_representation then
+      raise exception 'invalid theme';
+  end;
 
   if jsonb_typeof(p_answers) <> 'array' then
     raise exception 'answers must be an array';
@@ -310,7 +308,7 @@ begin
     if v_correct is null then
       raise exception 'invalid question';
     end if;
-    if v_theme <> p_theme then
+    if v_theme <> v_expected then
       raise exception 'question theme mismatch';
     end if;
 
