@@ -121,7 +121,7 @@ export default async function DashboardPage() {
         <div>
           <h2 className="display text-xl font-bold">Turmas do curso</h2>
           <p className="muted mt-1 text-sm">
-            {COHORTS.length} turmas formadas em 2026 — veja a foto da 2ª turma e
+            {COHORTS.length} turmas formadas em 2026 — veja a foto da Turma 02 e
             o histórico.
           </p>
         </div>

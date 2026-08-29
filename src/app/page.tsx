@@ -55,7 +55,7 @@ export default async function HomePage() {
             Quem já passou pelo curso
           </h2>
           <p className="muted mt-2 max-w-2xl text-sm sm:text-base">
-            Duas turmas formadas em 2026. A 2ª turma tem foto oficial do
+            Duas turmas formadas em 2026. A Turma 02 tem foto oficial do
             encerramento do curso.
           </p>
           <div className="mt-6 grid gap-5 lg:grid-cols-2">

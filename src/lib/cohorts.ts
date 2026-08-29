@@ -24,13 +24,13 @@ export const COHORTS: Cohort[] = [
   },
   {
     id: "2026-2",
-    name: "2ª Turma",
+    name: "Turma 02",
     year: 2026,
     order: 2,
     suggestedCode: "CVE2026-2",
-    photoUrl: "/turmas/2026-segunda-turma.jpg",
+    photoUrl: "/turmas/2026-turma-02.jpg",
     description:
-      "Segunda turma do curso em 2026 — formação prática com viaturas de emergência.",
+      "Turma 02 do curso em 2026 — formação prática com viaturas de emergência.",
   },
 ];
 
