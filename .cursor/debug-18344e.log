@@ -204,3 +204,6 @@
 {"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/dashboard","from":"/dashboard","clickTs":1788033494427},"hypothesisId":"H-D","runId":"post-fix","timestamp":1788033494427}
 {"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/simulado","from":"/dashboard","clickTs":1788034816958},"hypothesisId":"H-D","runId":"post-fix","timestamp":1788034816959}
 {"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/dashboard","from":"/dashboard","clickTs":1788034824476},"hypothesisId":"H-D","runId":"post-fix","timestamp":1788034824476}
+{"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/ranking","from":"/dashboard","clickTs":1788036216090},"hypothesisId":"H-D","runId":"post-fix","timestamp":1788036216090}
+{"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/medalhas","from":"/ranking","clickTs":1788036219791},"hypothesisId":"H-D","runId":"post-fix","timestamp":1788036219791}
+{"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/ranking","from":"/dashboard","clickTs":1788036358209},"hypothesisId":"H-D","runId":"post-fix","timestamp":1788036358209}

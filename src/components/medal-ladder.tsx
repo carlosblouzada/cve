@@ -34,12 +34,11 @@ export function MedalLadder({ currentLevel }: { currentLevel: number }) {
                   ? "bg-[var(--signal-soft)] ring-[var(--signal)]"
                   : unlocked
                     ? "bg-[var(--ink-elevated)] ring-[var(--signal)]/35"
-                    : "bg-[var(--ink-elevated)] ring-[var(--line)]",
-                !unlocked && !def.emblem && "grayscale",
+                    : "bg-[var(--ink-elevated)] ring-[var(--line)] opacity-70",
               )}
               aria-hidden
             >
-              <LevelMedal levelInfo={def} size="sm" />
+              <LevelMedal levelInfo={def} size="sm" locked={!unlocked} />
             </div>
 
             <div

@@ -2,11 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell, Badge, Button, Card } from "@/components/ui";
-import { CveEmblem } from "@/components/cve-emblem";
-import { LevelMedal } from "@/components/level-medal";
 import { NavLinks } from "@/components/nav-links";
+import { ResultCelebrationModal } from "@/components/result-celebration-modal";
 import { ShareResultButton } from "@/components/share-result-button";
-import { UserLevelBadge } from "@/components/user-level-badge";
 import { getAuthProfile, requireAuthUser } from "@/lib/auth";
 import { getLevelInfo, levelFromMonthlyExams } from "@/lib/levels";
 import { getSiteUrl } from "@/lib/site";
@@ -161,13 +159,18 @@ export default async function ResultadoPage({ params }: Props) {
 
   return (
     <AppShell nav={<NavLinks isAdmin={profile?.role === "admin"} />}>
+      {!isPractice && (isFirstApto || (isLatestExam && leveledUpMonthly)) && (
+        <ResultCelebrationModal
+          leveledUp={isLatestExam && leveledUpMonthly}
+          levelInfo={levelInfo}
+          level={levelAtAttempt}
+          isFirstApto={isFirstApto}
+          points={attempt.points ?? 0}
+          apto={attempt.apto}
+        />
+      )}
       <div className="space-y-6">
         <Card className="text-center">
-          {!isPractice && (
-            <div className="mb-4 flex justify-center">
-              <CveEmblem size={56} variant={attempt.apto ? "gold" : "muted"} />
-            </div>
-          )}
           {isPractice ? (
             <Badge>Treino · sem ranking</Badge>
           ) : (
@@ -192,47 +195,18 @@ export default async function ResultadoPage({ params }: Props) {
           ) : (
             <>
               <p className="muted mt-2">
-                Pontos da tentativa: {attempt.points} (nota
-                {attempt.apto ? " + bônus apto" : ""}) · Tempo:{" "}
-                {formatDuration(attempt.duration_seconds)}
+                Pontos no ranking:{" "}
+                <strong className="text-[var(--text)]">
+                  {attempt.apto ? attempt.points : 0}
+                </strong>
+                {attempt.apto
+                  ? ` (${attempt.score} acertos)`
+                  : " — precisa de 21+ acertos para pontuar"}{" "}
+                · Tempo: {formatDuration(attempt.duration_seconds)}
               </p>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 Corte para apto: {PASS_SCORE} acertos
               </p>
-              {isFirstApto && (
-                <Card className="mt-5 border-[color-mix(in_srgb,var(--ok)_40%,var(--line))] bg-[var(--ok-soft)]/25 text-left">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <CveEmblem variant="gold" size={64} />
-                    <div>
-                      <p className="text-sm font-semibold text-[var(--ok)]">
-                        Conquista desbloqueada
-                      </p>
-                      <p className="display text-lg font-bold">
-                        Primeiro apto — emblema CVE
-                      </p>
-                      <p className="muted mt-1 text-sm">
-                        Você atingiu {PASS_SCORE}+ acertos pela primeira vez. Parabéns!
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              )}
-              {isLatestExam && leveledUpMonthly && (
-                <Card className="mt-5 border-[color-mix(in_srgb,var(--signal)_35%,var(--line))] bg-[var(--signal-soft)]/30 text-left">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <LevelMedal levelInfo={levelInfo} size="lg" />
-                    <div>
-                      <p className="text-sm font-semibold text-[var(--signal)]">
-                        Evoluiu na patente do mês!
-                      </p>
-                      <p className="display text-lg font-bold">
-                        Agora você é {levelInfo.name}
-                      </p>
-                      <UserLevelBadge level={levelAtAttempt} className="mt-2" />
-                    </div>
-                  </div>
-                </Card>
-              )}
             </>
           )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">

@@ -105,6 +105,16 @@ export function ExamBriefingModal({ onStart }: { onStart: () => void }) {
               •
             </span>
             <span>
+              Pontuação: <strong className="text-[var(--text)]">1 ponto por acerto</strong>{" "}
+              (máx. {EXAM_SIZE}), só conta no ranking se apto ({PASS_SCORE}+).
+              Busque a nota máxima para liderar o placar.
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <span className="text-[var(--signal)]" aria-hidden>
+              •
+            </span>
+            <span>
               Este simulado <strong className="text-[var(--text)]">conta no ranking</strong>{" "}
               semanal e na patente mensal.
             </span>
