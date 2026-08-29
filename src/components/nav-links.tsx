@@ -37,7 +37,7 @@ export function NavLinks({ isAdmin }: { isAdmin?: boolean }) {
   async function logout() {
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/login");
+    router.push("/");
     router.refresh();
   }
 

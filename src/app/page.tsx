@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/auth";
 import { Button, Card } from "@/components/ui";
 import { CohortCard } from "@/components/cohort-card";
@@ -8,7 +7,6 @@ import { COHORTS } from "@/lib/cohorts";
 
 export default async function HomePage() {
   const user = await getAuthUser();
-  if (user) redirect("/dashboard");
 
   return (
     <div className="page-shell relative flex min-h-screen items-center justify-center px-4 py-12">
@@ -28,14 +26,29 @@ export default async function HomePage() {
         </p>
 
         <div className="rise-in-delay-2 mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/cadastro" className="w-full sm:w-auto">
-            <Button className="w-full px-8 py-3 text-base">Criar conta</Button>
-          </Link>
-          <Link href="/login" className="w-full sm:w-auto">
-            <Button variant="secondary" className="w-full px-8 py-3 text-base">
-              Entrar
-            </Button>
-          </Link>
+          {user ? (
+            <Link href="/dashboard" className="w-full sm:w-auto">
+              <Button className="w-full px-8 py-3 text-base">
+                Ir para o painel
+              </Button>
+            </Link>
+          ) : (
+            <>
+              <Link href="/cadastro" className="w-full sm:w-auto">
+                <Button className="w-full px-8 py-3 text-base">
+                  Criar conta
+                </Button>
+              </Link>
+              <Link href="/login" className="w-full sm:w-auto">
+                <Button
+                  variant="secondary"
+                  className="w-full px-8 py-3 text-base"
+                >
+                  Entrar
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         <div className="mt-12 grid gap-3 text-left sm:grid-cols-3">

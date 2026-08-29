@@ -25,19 +25,12 @@ export function applyTheme(theme: Theme) {
   }
 }
 
-function SunIcon({ className }: { className?: string }) {
+function SunIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden
-      className={className}
-    >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
       <circle cx="12" cy="12" r="4" fill="currentColor" />
       <path
-        d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"
+        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
@@ -46,22 +39,12 @@ function SunIcon({ className }: { className?: string }) {
   );
 }
 
-function MoonIcon({ className }: { className?: string }) {
+function MoonIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden
-      className={className}
-    >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d="M21 14.5A7.5 7.5 0 0 1 9.5 3.5a7.5 7.5 0 1 0 11.5 11Z"
         fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
       />
     </svg>
   );
@@ -84,10 +67,19 @@ export function ThemeToggle({ className }: { className?: string }) {
     applyTheme(next);
   }
 
+  function iconBtn(active: boolean) {
+    return cn(
+      "flex h-8 w-8 items-center justify-center rounded-lg transition",
+      active
+        ? "bg-[var(--signal)] text-[#1a1200]"
+        : "text-[var(--muted)] hover:text-[var(--text)]",
+    );
+  }
+
   return (
     <div
       className={cn(
-        "inline-flex rounded-xl border-2 border-[var(--signal)]/35 bg-[var(--ink-elevated)] p-1 shadow-[0_0_0_1px_var(--line)]",
+        "inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--ink-elevated)] p-0.5",
         !ready && "opacity-0",
         className,
       )}
@@ -97,34 +89,22 @@ export function ThemeToggle({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => pick("light")}
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wide transition sm:px-3",
-          theme === "light"
-            ? "bg-[var(--signal)] text-[#1a1200] shadow-[0_0_16px_var(--signal-glow)]"
-            : "text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]",
-        )}
+        className={iconBtn(theme === "light")}
         aria-pressed={theme === "light"}
         aria-label="Modo claro"
         title="Modo claro"
       >
         <SunIcon />
-        <span>Claro</span>
       </button>
       <button
         type="button"
         onClick={() => pick("dark")}
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wide transition sm:px-3",
-          theme === "dark"
-            ? "bg-[var(--signal)] text-[#1a1200] shadow-[0_0_16px_var(--signal-glow)]"
-            : "text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]",
-        )}
+        className={iconBtn(theme === "dark")}
         aria-pressed={theme === "dark"}
         aria-label="Modo escuro"
         title="Modo escuro"
       >
         <MoonIcon />
-        <span>Escuro</span>
       </button>
     </div>
   );

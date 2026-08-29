@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
+import {
+  SITE_COVER_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  getSiteUrl,
+} from "@/lib/site";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -16,9 +22,31 @@ const barlow = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "CVE Simulados — Veículo de Emergência",
-  description:
-    "Simulados gamificados para o curso de Condutor de Veículo de Emergência",
+  metadataBase: new URL(getSiteUrl()),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: "CVE Simulados",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: SITE_COVER_IMAGE,
+        width: 1200,
+        height: 900,
+        alt: "Turma 02 — Condutor de Veículo de Emergência 2026",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [SITE_COVER_IMAGE],
+  },
 };
 
 const themeScript = `(function(){try{var t=localStorage.getItem("cve-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`;
