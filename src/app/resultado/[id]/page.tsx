@@ -1,0 +1,168 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { AppShell, Badge, Button, Card } from "@/components/ui";
+import { NavLinks } from "@/components/nav-links";
+import { createClient } from "@/lib/supabase/server";
+import {
+  PASS_SCORE,
+  THEME_LABELS,
+  type AttemptMode,
+  type QuestionTheme,
+} from "@/lib/types";
+import { cn, formatDuration } from "@/lib/utils";
+
+type Props = { params: Promise<{ id: string }> };
+
+export default async function ResultadoPage({ params }: Props) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: attempt } = await supabase
+    .from("attempts")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (!attempt || attempt.user_id !== user.id) notFound();
+
+  const { data: answers } = await supabase
+    .from("attempt_answers")
+    .select(
+      "selected_option, is_correct, question:questions(id, prompt, option_a, option_b, option_c, option_d, correct_option, theme)",
+    )
+    .eq("attempt_id", id);
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  const mode = (attempt.mode ?? "exam") as AttemptMode;
+  const isPractice = mode === "practice";
+  const total = attempt.question_count ?? 30;
+  const themeLabel =
+    isPractice && attempt.theme
+      ? THEME_LABELS[attempt.theme as QuestionTheme]
+      : null;
+
+  return (
+    <AppShell nav={<NavLinks isAdmin={profile?.role === "admin"} />}>
+      <div className="space-y-6">
+        <Card className="text-center">
+          {isPractice ? (
+            <Badge>Treino · sem ranking</Badge>
+          ) : (
+            <Badge tone={attempt.apto ? "success" : "danger"}>
+              {attempt.apto ? "Apto" : "Reprovado / Em treinamento"}
+            </Badge>
+          )}
+          <h1 className="display mt-3 text-4xl font-bold">
+            {attempt.score}
+            <span className="text-2xl text-[var(--muted)]">/{total}</span>
+          </h1>
+          {isPractice ? (
+            <>
+              <p className="muted mt-2">
+                {themeLabel ?? "Categoria"} · Tempo:{" "}
+                {formatDuration(attempt.duration_seconds)}
+              </p>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                Este treino não gera pontos nem entra no ranking semanal.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="muted mt-2">
+                Pontos da tentativa: {attempt.points} (nota
+                {attempt.apto ? " + bônus apto" : ""}) · Tempo:{" "}
+                {formatDuration(attempt.duration_seconds)}
+              </p>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                Corte para apto: {PASS_SCORE} acertos
+              </p>
+            </>
+          )}
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            {isPractice ? (
+              <>
+                <Link href="/treino">
+                  <Button>Novo treino</Button>
+                </Link>
+                <Link href="/simulado">
+                  <Button variant="secondary">Simulado oficial</Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/simulado">
+                  <Button>Novo simulado</Button>
+                </Link>
+                <Link href="/ranking">
+                  <Button variant="secondary">Ver ranking</Button>
+                </Link>
+              </>
+            )}
+          </div>
+        </Card>
+
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Revisão</h2>
+          {(answers ?? []).map((row, i) => {
+            const q = row.question as unknown as {
+              prompt: string;
+              option_a: string;
+              option_b: string;
+              option_c: string;
+              option_d: string;
+              correct_option: "A" | "B" | "C" | "D";
+              theme: QuestionTheme;
+            } | null;
+            if (!q) return null;
+            const map = {
+              A: q.option_a,
+              B: q.option_b,
+              C: q.option_c,
+              D: q.option_d,
+            };
+            return (
+              <Card
+                key={i}
+                className={cn(
+                  row.is_correct
+                    ? "border-emerald-900/60"
+                    : "border-rose-900/60",
+                )}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs text-slate-500">
+                    {i + 1}. {THEME_LABELS[q.theme]}
+                  </p>
+                  <Badge tone={row.is_correct ? "success" : "danger"}>
+                    {row.is_correct ? "Certo" : "Errado"}
+                  </Badge>
+                </div>
+                <p className="mt-2 text-sm">{q.prompt}</p>
+                <p className="mt-2 text-sm text-slate-400">
+                  Sua resposta:{" "}
+                  <strong className="text-slate-200">
+                    {row.selected_option}) {map[row.selected_option as "A"]}
+                  </strong>
+                </p>
+                {!row.is_correct && (
+                  <p className="mt-1 text-sm text-emerald-400">
+                    Correta: {q.correct_option}) {map[q.correct_option]}
+                  </p>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+    </AppShell>
+  );
+}

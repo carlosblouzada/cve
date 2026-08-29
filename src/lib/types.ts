@@ -1,0 +1,73 @@
+export type UserRole = "student" | "admin";
+
+export type QuestionTheme =
+  | "legislacao"
+  | "direcao_defensiva"
+  | "primeiros_socorros"
+  | "relacionamento";
+
+export type Profile = {
+  id: string;
+  full_name: string;
+  role: UserRole;
+  active: boolean;
+  created_at: string;
+};
+
+export type ExamQuestion = {
+  id: string;
+  prompt: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  theme: QuestionTheme;
+};
+
+export type Question = ExamQuestion & {
+  correct_option: "A" | "B" | "C" | "D";
+  active: boolean;
+  created_at: string;
+};
+
+export type AttemptMode = "exam" | "practice";
+
+export type Attempt = {
+  id: string;
+  user_id: string;
+  score: number;
+  apto: boolean;
+  points: number;
+  duration_seconds: number | null;
+  created_at: string;
+  mode: AttemptMode;
+  theme: QuestionTheme | null;
+  question_count: number;
+};
+
+export type WeeklyLeaderboardRow = {
+  user_id: string;
+  full_name: string;
+  week_start: string;
+  best_score: number;
+  avg_score: number;
+  attempts_count: number;
+  avg_duration_seconds: number;
+  total_points: number;
+  any_apto: boolean;
+};
+
+export const THEME_LABELS: Record<QuestionTheme, string> = {
+  legislacao: "Legislação e sinalização",
+  direcao_defensiva: "Direção defensiva",
+  primeiros_socorros: "Primeiros socorros / ambiente",
+  relacionamento: "Relacionamento e ética",
+};
+
+export const PASS_SCORE = 21;
+export const EXAM_SIZE = 30;
+export const PRACTICE_MIN = 10;
+export const PRACTICE_MAX = 30;
+export const PRACTICE_SIZES = [10, 15, 20, 25, 30] as const;
+
+export const THEME_KEYS = Object.keys(THEME_LABELS) as QuestionTheme[];

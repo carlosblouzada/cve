@@ -1,0 +1,2 @@
+-- Initial schema for CVE Simulados (reference copy)
+-- Applied to project zjaxvwrtxpjrqpkilxuu via MCP
