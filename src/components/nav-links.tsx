@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { debugLog } from "@/lib/debug-log";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -46,6 +47,18 @@ export function NavLinks({ isAdmin }: { isAdmin?: boolean }) {
     ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 
+  function onNavClick(href: string) {
+    // #region agent log
+    debugLog({
+      location: "nav-links.tsx:click",
+      message: "nav link clicked",
+      data: { href, from: pathname, clickTs: Date.now() },
+      hypothesisId: "H-D",
+      runId: "post-fix",
+    });
+    // #endregion
+  }
+
   function linkClass(href: string, mobile = false) {
     const active = pathname === href || pathname.startsWith(`${href}/`);
     return cn(
@@ -68,6 +81,7 @@ export function NavLinks({ isAdmin }: { isAdmin?: boolean }) {
             key={link.href}
             href={link.href}
             className={linkClass(link.href)}
+            onClick={() => onNavClick(link.href)}
           >
             {link.label}
           </Link>
@@ -124,7 +138,10 @@ export function NavLinks({ isAdmin }: { isAdmin?: boolean }) {
                 key={link.href}
                 href={link.href}
                 className={linkClass(link.href, true)}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  onNavClick(link.href);
+                  setOpen(false);
+                }}
               >
                 {link.label}
               </Link>

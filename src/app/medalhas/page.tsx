@@ -5,7 +5,7 @@ import { UserLevelBadge } from "@/components/user-level-badge";
 import { requireActiveProfile } from "@/lib/auth";
 import { getLevelInfo, levelFromMonthlyExams } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
-import type { MonthlyMedalboardRow } from "@/lib/types";
+import type { MonthlyChampionRow, MonthlyMedalboardRow } from "@/lib/types";
 import { cn, currentMonthStartISO, formatMonthLabel } from "@/lib/utils";
 
 function MedalboardRow({
@@ -67,11 +67,15 @@ export default async function MedalhasPage() {
   const monthStart = currentMonthStartISO();
   const supabase = await createClient();
 
-  const { data: monthRows } = await supabase.rpc("get_monthly_medalboard", {
-    p_month: monthStart,
-  });
+  const [{ data: monthRows }, { data: champions }] = await Promise.all([
+    supabase.rpc("get_monthly_medalboard", { p_month: monthStart }),
+    supabase.rpc("get_monthly_champions"),
+  ]);
 
   const board = (monthRows as MonthlyMedalboardRow[]) ?? [];
+  const pastChampions = ((champions as MonthlyChampionRow[]) ?? []).filter(
+    (c) => c.month_start !== monthStart,
+  );
   const myIndex = board.findIndex((r) => r.user_id === user.id);
   const myRow = myIndex >= 0 ? board[myIndex] : null;
   const monthlyExams = myRow?.exam_count ?? 0;
@@ -162,6 +166,60 @@ export default async function MedalhasPage() {
         <h2 className="display mb-4 text-lg font-bold">Trilha de patentes</h2>
         <MedalLadder currentLevel={currentLevel} />
       </Card>
+
+      {pastChampions.length > 0 && (
+        <section className="rise-in-delay mt-10 space-y-4">
+          <div>
+            <h2 className="display text-lg font-bold">Hall da fama mensal</h2>
+            <p className="muted mt-1 text-sm">
+              Campeões de meses encerrados — quem mais treinou em cada mês.
+            </p>
+          </div>
+
+          <ul className="space-y-3">
+            {pastChampions.map((c) => {
+              const isMe = c.user_id === user.id;
+              return (
+                <li key={c.month_start}>
+                  <Card
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-3",
+                      isMe && "ring-1 ring-[var(--signal)]/55",
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                        {formatMonthLabel(c.month_start)}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <span aria-hidden>🥇</span>
+                        <span className="font-semibold">{c.full_name}</span>
+                        {isMe && (
+                          <Badge tone="warn">Você</Badge>
+                        )}
+                        <UserLevelBadge level={c.level} size="sm" />
+                        {c.any_apto && <Badge tone="success">Apto</Badge>}
+                      </div>
+                    </div>
+                    <dl className="flex shrink-0 gap-4 text-right text-sm">
+                      <div>
+                        <dt className="muted text-[10px] uppercase">Simulados</dt>
+                        <dd className="font-bold">{c.exam_count}</dd>
+                      </div>
+                      <div>
+                        <dt className="muted text-[10px] uppercase">Pontos</dt>
+                        <dd className="font-bold text-[var(--ok)]">
+                          {c.total_points}
+                        </dd>
+                      </div>
+                    </dl>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </AppShell>
   );
 }

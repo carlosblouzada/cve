@@ -1,0 +1,23 @@
+{"sessionId":"18344e","location":"middleware.ts:getUser","message":"middleware getUser done","data":{"path":"/dashboard","authMs":384,"hasUser":true},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032228830}
+{"sessionId":"18344e","location":"middleware.ts:done","message":"middleware complete","data":{"path":"/dashboard","totalMs":385},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032228830}
+{"sessionId":"18344e","location":"auth.ts:getAuthUser","message":"server getAuthUser","data":{"ms":187,"hasUser":true},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032229028}
+{"sessionId":"18344e","location":"middleware.ts:getUser","message":"middleware getUser done","data":{"path":"/dashboard","authMs":179,"hasUser":true},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032229037}
+{"sessionId":"18344e","location":"middleware.ts:done","message":"middleware complete","data":{"path":"/dashboard","totalMs":179},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032229037}
+{"sessionId":"18344e","location":"auth.ts:getAuthUser","message":"server getAuthUser","data":{"ms":82,"hasUser":true},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032229129}
+{"sessionId":"18344e","location":"auth.ts:getAuthProfile","message":"server getAuthProfile","data":{"ms":105,"hasProfile":true},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032229234}
+{"sessionId":"18344e","location":"auth.ts:getAuthProfile","message":"server getAuthProfile","data":{"ms":227,"hasProfile":true},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032229256}
+{"sessionId":"18344e","location":"dashboard/page.tsx:data","message":"dashboard data fetch","data":{"authMs":190,"dataMs":530,"totalMs":720},"hypothesisId":"H-C","runId":"pre-fix","timestamp":1788032229767}
+{"sessionId":"18344e","location":"dashboard/page.tsx:data","message":"dashboard data fetch","data":{"authMs":418,"dataMs":1630,"totalMs":2048},"hypothesisId":"H-C","runId":"pre-fix","timestamp":1788032230889}
+{"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/simulado","from":"/dashboard","clickTs":1788032231834},"hypothesisId":"H-D","runId":"pre-fix","timestamp":1788032231834}
+{"sessionId":"18344e","location":"middleware.ts:getUser","message":"middleware getUser done","data":{"path":"/simulado","authMs":189,"hasUser":true},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032232029}
+{"sessionId":"18344e","location":"middleware.ts:done","message":"middleware complete","data":{"path":"/simulado","totalMs":189},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032232029}
+{"sessionId":"18344e","location":"nav-links.tsx:click","message":"nav link clicked","data":{"href":"/dashboard","from":"/simulado","clickTs":1788032235316},"hypothesisId":"H-D","runId":"pre-fix","timestamp":1788032235316}
+{"sessionId":"18344e","location":"middleware.ts:getUser","message":"middleware getUser done","data":{"path":"/dashboard","authMs":197,"hasUser":true},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032235520}
+{"sessionId":"18344e","location":"middleware.ts:done","message":"middleware complete","data":{"path":"/dashboard","totalMs":198},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032235521}
+{"sessionId":"18344e","location":"auth.ts:getAuthUser","message":"server getAuthUser","data":{"ms":193,"hasUser":true},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032235723}
+{"sessionId":"18344e","location":"auth.ts:getAuthProfile","message":"server getAuthProfile","data":{"ms":622,"hasProfile":true},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032236345}
+{"sessionId":"18344e","location":"dashboard/page.tsx:data","message":"dashboard data fetch","data":{"authMs":818,"dataMs":405,"totalMs":1223},"hypothesisId":"H-C","runId":"pre-fix","timestamp":1788032236753}
+{"sessionId":"18344e","location":"middleware.ts:public-skip","message":"middleware skipped supabase","data":{"path":"/","ms":0},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032240627}
+{"sessionId":"18344e","location":"auth.ts:getAuthUser","message":"server getAuthUser","data":{"ms":11,"hasUser":false},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032240650}
+{"sessionId":"18344e","location":"middleware.ts:public-skip","message":"middleware skipped supabase","data":{"path":"/","ms":0},"hypothesisId":"H-A","runId":"pre-fix","timestamp":1788032240662}
+{"sessionId":"18344e","location":"auth.ts:getAuthUser","message":"server getAuthUser","data":{"ms":8,"hasUser":false},"hypothesisId":"H-B","runId":"pre-fix","timestamp":1788032240679}

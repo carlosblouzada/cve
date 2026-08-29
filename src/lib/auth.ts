@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { debugLog } from "@/lib/debug-log";
 import type { Profile } from "@/lib/types";
 
 export type AuthProfile = Pick<
@@ -9,14 +10,24 @@ export type AuthProfile = Pick<
 >;
 
 export const getAuthUser = cache(async () => {
+  const start = Date.now();
   const supabase = await createClient();
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
+  debugLog({
+    location: "auth.ts:getAuthUser",
+    message: "server getAuthUser",
+    data: { ms: Date.now() - start, hasUser: Boolean(user) },
+    hypothesisId: "H-B",
+    runId: "post-fix",
+  });
   return user;
 });
 
 export const getAuthProfile = cache(async (): Promise<AuthProfile | null> => {
+  const start = Date.now();
   const user = await getAuthUser();
   if (!user) return null;
 
@@ -26,6 +37,14 @@ export const getAuthProfile = cache(async (): Promise<AuthProfile | null> => {
     .select("id, full_name, role, active")
     .eq("id", user.id)
     .single();
+
+  debugLog({
+    location: "auth.ts:getAuthProfile",
+    message: "server getAuthProfile",
+    data: { ms: Date.now() - start, hasProfile: Boolean(data) },
+    hypothesisId: "H-B",
+    runId: "post-fix",
+  });
 
   return data;
 });

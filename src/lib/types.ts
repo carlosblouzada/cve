@@ -84,6 +84,19 @@ export type WeeklyChampionRow = {
   finalized_at: string;
 };
 
+export type MonthlyChampionRow = {
+  month_start: string;
+  user_id: string | null;
+  full_name: string;
+  exam_count: number;
+  total_points: number;
+  best_score: number;
+  avg_score: number;
+  level: number;
+  any_apto: boolean;
+  finalized_at: string;
+};
+
 export const THEME_LABELS: Record<QuestionTheme, string> = {
   legislacao: "Legislação e sinalização",
   direcao_defensiva: "Direção defensiva",
@@ -93,6 +106,9 @@ export const THEME_LABELS: Record<QuestionTheme, string> = {
 
 export const PASS_SCORE = 21;
 export const EXAM_SIZE = 30;
+/** Prova teórica no DETRAN — Res. CONTRAN 1020/2025, art. 31 §2º (mín. 60 min) */
+export const EXAM_TIME_MINUTES = 60;
+export const EXAM_TIME_SECONDS = EXAM_TIME_MINUTES * 60;
 export const PRACTICE_MIN = 10;
 export const PRACTICE_MAX = 30;
 export const PRACTICE_SIZES = [10, 15, 20, 25, 30] as const;

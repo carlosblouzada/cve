@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell, Badge, Button, Card } from "@/components/ui";
+import { ExamBriefingModal } from "@/components/exam-briefing-modal";
+import { ExamCountdown } from "@/components/exam-countdown";
 import { NavLinks } from "@/components/nav-links";
 import { createClient } from "@/lib/supabase/client";
 import type { ExamQuestion } from "@/lib/types";
-import { EXAM_SIZE, THEME_LABELS } from "@/lib/types";
+import {
+  EXAM_SIZE,
+  EXAM_TIME_MINUTES,
+  EXAM_TIME_SECONDS,
+  THEME_LABELS,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Answers = Record<string, "A" | "B" | "C" | "D">;
@@ -17,9 +24,21 @@ export default function SimuladoPage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [index, setIndex] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [examStarted, setExamStarted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [timeExpired, setTimeExpired] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const answersRef = useRef<Answers>({});
+  const questionsRef = useRef<ExamQuestion[] | null>(null);
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  useEffect(() => {
+    questionsRef.current = questions;
+  }, [questions]);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,7 +52,6 @@ export default function SimuladoPage() {
         return;
       }
       setQuestions(data as ExamQuestion[]);
-      setStartedAt(Date.now());
       setLoading(false);
     })();
     return () => {
@@ -45,20 +63,28 @@ export default function SimuladoPage() {
   const current = questions?.[index];
   const progress = Math.round((answeredCount / EXAM_SIZE) * 100);
 
-  async function submit() {
-    if (!questions || answeredCount < EXAM_SIZE) {
+  const submitExam = useCallback(async () => {
+    const qs = questionsRef.current;
+    const ans = answersRef.current;
+    if (!qs || submitting) return;
+
+    const count = Object.keys(ans).length;
+    if (count < EXAM_SIZE) {
       setError(`Responda todas as ${EXAM_SIZE} questões antes de enviar.`);
       return;
     }
+
     setSubmitting(true);
     setError(null);
-    const payload = questions.map((q) => ({
+    const payload = qs.map((q) => ({
       question_id: q.id,
-      selected_option: answers[q.id],
+      selected_option: ans[q.id],
     }));
-    const duration = startedAt
+    const elapsed = startedAt
       ? Math.round((Date.now() - startedAt) / 1000)
       : null;
+    const duration =
+      elapsed != null ? Math.min(elapsed, EXAM_TIME_SECONDS) : null;
     const supabase = createClient();
     const { data, error: err } = await supabase.rpc("submit_exam", {
       p_answers: payload,
@@ -71,7 +97,24 @@ export default function SimuladoPage() {
     }
     const attemptId = (data as { attempt_id: string }).attempt_id;
     router.push(`/resultado/${attemptId}`);
-  }
+  }, [router, startedAt, submitting]);
+
+  const beginExam = useCallback(() => {
+    setExamStarted(true);
+    setStartedAt(Date.now());
+  }, []);
+
+  const handleTimeExpire = useCallback(() => {
+    setTimeExpired(true);
+    const count = Object.keys(answersRef.current).length;
+    if (count === EXAM_SIZE) {
+      void submitExam();
+      return;
+    }
+    setError(
+      `Tempo esgotado (${EXAM_TIME_MINUTES} min). Faltam ${EXAM_SIZE - count} questões — envie assim que responder todas.`,
+    );
+  }, [submitExam]);
 
   if (loading) {
     return (
@@ -107,20 +150,51 @@ export default function SimuladoPage() {
 
   return (
     <AppShell nav={<NavLinks />}>
-      <div className="space-y-5">
+      {!examStarted && <ExamBriefingModal onStart={beginExam} />}
+
+      <div
+        className={cn(
+          "space-y-5",
+          !examStarted && "pointer-events-none select-none blur-[2px]",
+        )}
+        aria-hidden={!examStarted}
+      >
         <div className="rise-in flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="eyebrow">Prova oficial</p>
             <h1 className="display mt-1 text-3xl font-bold">Simulado</h1>
             <p className="muted mt-1 text-sm">
               Questão {index + 1} de {EXAM_SIZE} · {answeredCount} respondidas ·
-              conta no ranking
+              {EXAM_TIME_MINUTES} min (padrão DETRAN) · conta no ranking
             </p>
           </div>
-          <Badge tone={answeredCount === EXAM_SIZE ? "success" : "warn"}>
-            {answeredCount}/{EXAM_SIZE}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            {examStarted && startedAt != null && (
+              <ExamCountdown
+                startedAt={startedAt}
+                onExpire={handleTimeExpire}
+              />
+            )}
+            {!examStarted && (
+              <Badge tone="neutral">Aguardando início</Badge>
+            )}
+            <Badge tone={answeredCount === EXAM_SIZE ? "success" : "warn"}>
+              {answeredCount}/{EXAM_SIZE}
+            </Badge>
+          </div>
         </div>
+
+        {timeExpired && answeredCount < EXAM_SIZE && (
+          <Card className="border-[color-mix(in_srgb,var(--bad)_35%,var(--line))] bg-[var(--bad-soft)]">
+            <p className="text-sm font-semibold text-[var(--bad)]">
+              Tempo da prova esgotado
+            </p>
+            <p className="muted mt-1 text-sm">
+              Na prova real do DETRAN o exame encerra aos {EXAM_TIME_MINUTES}{" "}
+              minutos. Responda as questões restantes e envie o simulado.
+            </p>
+          </Card>
+        )}
 
         <div className="rise-in-delay">
           <div className="mb-2 flex justify-between text-xs text-[var(--muted)]">
@@ -208,7 +282,7 @@ export default function SimuladoPage() {
             <Button onClick={() => setIndex((i) => i + 1)}>Próxima</Button>
           ) : (
             <Button
-              onClick={submit}
+              onClick={() => void submitExam()}
               disabled={submitting || answeredCount < EXAM_SIZE}
             >
               {submitting ? "Enviando…" : "Enviar simulado"}
