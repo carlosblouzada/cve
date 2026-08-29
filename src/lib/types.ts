@@ -55,6 +55,33 @@ export type WeeklyLeaderboardRow = {
   avg_duration_seconds: number;
   total_points: number;
   any_apto: boolean;
+  level: number;
+};
+
+export type MonthlyMedalboardRow = {
+  user_id: string;
+  full_name: string;
+  month_start: string;
+  exam_count: number;
+  total_points: number;
+  best_score: number;
+  avg_score: number;
+  level: number;
+  any_apto: boolean;
+};
+
+export type WeeklyChampionRow = {
+  week_start: string;
+  user_id: string | null;
+  full_name: string;
+  total_points: number;
+  best_score: number;
+  avg_score: number;
+  attempts_count: number;
+  avg_duration_seconds: number;
+  any_apto: boolean;
+  level: number;
+  finalized_at: string;
 };
 
 export const THEME_LABELS: Record<QuestionTheme, string> = {

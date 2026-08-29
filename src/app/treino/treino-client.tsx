@@ -91,7 +91,7 @@ export function TreinoClient({
                   "rounded-2xl border px-4 py-4 text-left transition",
                   selected
                     ? "border-[var(--signal)] bg-[var(--signal-soft)]"
-                    : "border-[var(--line)] bg-[var(--ink)]/40 hover:border-[color-mix(in_srgb,var(--signal)_40%,var(--line))]",
+                    : "border-[var(--line)] bg-[var(--option-bg)] hover:border-[color-mix(in_srgb,var(--signal)_40%,var(--line))]",
                   disabled && "cursor-not-allowed opacity-45",
                 )}
               >

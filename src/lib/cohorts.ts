@@ -11,6 +11,9 @@ export type Cohort = {
   note?: string;
 };
 
+const COHORT_DESCRIPTION =
+  "Primeira turma do curso Condutor de Veículo de Emergência em 2026.";
+
 export const COHORTS: Cohort[] = [
   {
     id: "2026-1",
@@ -18,8 +21,7 @@ export const COHORTS: Cohort[] = [
     year: 2026,
     order: 1,
     suggestedCode: "CVE2026-1",
-    description:
-      "Primeira turma do curso Condutor de Veículo de Emergência em 2026.",
+    description: COHORT_DESCRIPTION,
     note: "Foto de turma não disponível.",
   },
   {
@@ -29,8 +31,7 @@ export const COHORTS: Cohort[] = [
     order: 2,
     suggestedCode: "CVE2026-2",
     photoUrl: "/turmas/2026-turma-02.jpg",
-    description:
-      "Turma 02 do curso em 2026 — formação prática com viaturas de emergência.",
+    description: COHORT_DESCRIPTION,
   },
 ];
 

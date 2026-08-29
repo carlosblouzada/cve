@@ -43,7 +43,7 @@ export default function AdminAlunosPage() {
           >
             <div>
               <p className="font-semibold">{s.full_name}</p>
-              <p className="text-xs text-slate-500">
+              <p className="muted text-xs">
                 {new Date(s.created_at).toLocaleString("pt-BR")}
               </p>
               <div className="mt-1">
@@ -59,7 +59,7 @@ export default function AdminAlunosPage() {
         ))}
         {students.length === 0 && (
           <Card>
-            <p className="text-slate-400">Nenhum aluno cadastrado ainda.</p>
+            <p className="muted">Nenhum aluno cadastrado ainda.</p>
           </Card>
         )}
       </div>

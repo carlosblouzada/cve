@@ -11,6 +11,7 @@ const links = [
   { href: "/simulado", label: "Simulado" },
   { href: "/treino", label: "Treino" },
   { href: "/ranking", label: "Ranking" },
+  { href: "/medalhas", label: "Medalhas" },
   { href: "/turmas", label: "Turmas" },
   { href: "/historico", label: "Histórico" },
 ];
@@ -53,8 +54,8 @@ export function NavLinks({ isAdmin }: { isAdmin?: boolean }) {
       active
         ? "bg-[var(--signal-soft)] text-[var(--signal)]"
         : href === "/admin"
-          ? "text-[var(--signal)]/80 hover:bg-white/5"
-          : "text-[var(--muted)] hover:bg-white/5 hover:text-[var(--text)]",
+          ? "text-[var(--signal)]/80 hover:bg-[var(--hover)]"
+          : "text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]",
     );
   }
 
@@ -74,7 +75,7 @@ export function NavLinks({ isAdmin }: { isAdmin?: boolean }) {
         <button
           type="button"
           onClick={logout}
-          className="rounded-lg px-2.5 py-1.5 text-[var(--muted)] transition hover:bg-white/5 hover:text-[var(--text)]"
+          className="rounded-lg px-2.5 py-1.5 text-[var(--muted)] transition hover:bg-[var(--hover)] hover:text-[var(--text)]"
         >
           Sair
         </button>
@@ -131,7 +132,7 @@ export function NavLinks({ isAdmin }: { isAdmin?: boolean }) {
             <button
               type="button"
               onClick={logout}
-              className="mt-1 w-full rounded-lg px-3 py-2.5 text-left text-base text-[var(--muted)] transition hover:bg-white/5 hover:text-[var(--text)]"
+              className="mt-1 w-full rounded-lg px-3 py-2.5 text-left text-base text-[var(--muted)] transition hover:bg-[var(--hover)] hover:text-[var(--text)]"
             >
               Sair
             </button>

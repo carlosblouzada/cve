@@ -56,6 +56,7 @@ Cadastro (código) → Login → **Simulado oficial** (30 q., ranking) ou **Trei
 - Pontos da tentativa = acertos + **5** se apto (**somente simulado oficial**)
 - Treinos por tema **não** entram no ranking nem geram pontos
 - Ranking semanal (segunda–domingo, America/Sao_Paulo)
+- Campeão de cada semana fica registrado ao encerrar (histórico em `/ranking`)
 - Atualização via Realtime ao inserir novas tentativas
 
 ## Admin

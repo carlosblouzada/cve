@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function AppShell({
   children,
@@ -11,7 +12,7 @@ export function AppShell({
   return (
     <div className="page-shell">
       <div className="page-content">
-        <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--ink)_82%,transparent)] backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--header-bg)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5">
             <Link
               href="/dashboard"
@@ -22,7 +23,10 @@ export function AppShell({
                 CVE Simulados
               </span>
             </Link>
-            {nav}
+            <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggle />
+              {nav}
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl px-4 py-7 sm:py-9">{children}</main>
@@ -33,7 +37,10 @@ export function AppShell({
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="page-shell flex min-h-screen items-center justify-center px-4 py-10">
+    <div className="page-shell relative flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <div className="page-content w-full max-w-md rise-in">{children}</div>
     </div>
   );
@@ -64,7 +71,7 @@ export function Button({
       "border border-[var(--line)] bg-[var(--ink-elevated)] text-[var(--text)] hover:border-[color-mix(in_srgb,var(--signal)_40%,var(--line))]",
     danger: "bg-[var(--bad)] text-white hover:brightness-110",
     ghost:
-      "bg-transparent text-[var(--muted)] hover:bg-white/5 hover:text-[var(--text)]",
+      "bg-transparent text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--text)]",
   }[variant];
 
   return (
@@ -88,7 +95,7 @@ export function Input({
   return (
     <input
       className={cn(
-        "w-full rounded-xl border border-[var(--line)] bg-[var(--ink)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--signal)] focus:shadow-[0_0_0_3px_var(--signal-soft)]",
+        "w-full rounded-xl border border-[var(--line)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--signal)] focus:shadow-[0_0_0_3px_var(--signal-soft)]",
         className,
       )}
       {...props}
@@ -113,6 +120,36 @@ export function Label({
   );
 }
 
+export function Textarea({
+  className,
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      className={cn(
+        "w-full rounded-xl border border-[var(--line)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--signal)] focus:shadow-[0_0_0_3px_var(--signal-soft)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Select({
+  className,
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      className={cn(
+        "w-full rounded-xl border border-[var(--line)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none transition focus:border-[var(--signal)] focus:shadow-[0_0_0_3px_var(--signal-soft)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function Badge({
   children,
   tone = "neutral",
@@ -126,7 +163,8 @@ export function Badge({
     danger:
       "bg-[var(--bad-soft)] text-[var(--bad)] ring-[color-mix(in_srgb,var(--bad)_35%,transparent)]",
     warn: "bg-[var(--signal-soft)] text-[var(--signal)] ring-[color-mix(in_srgb,var(--signal)_35%,transparent)]",
-    neutral: "bg-white/5 text-[var(--muted)] ring-[var(--line)]",
+    neutral:
+      "bg-[var(--option-bg)] text-[var(--muted)] ring-[var(--line)]",
   }[tone];
 
   return (

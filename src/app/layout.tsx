@@ -21,6 +21,8 @@ export const metadata: Metadata = {
     "Simulados gamificados para o curso de Condutor de Veículo de Emergência",
 };
 
+const themeScript = `(function(){try{var t=localStorage.getItem("cve-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,8 +31,13 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${manrope.variable} ${barlow.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );

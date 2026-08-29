@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { AppShell, Badge, Button, Card, Input, Label } from "@/components/ui";
+import { AppShell, Badge, Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
 import { createClient } from "@/lib/supabase/client";
 import type { Question, QuestionTheme } from "@/lib/types";
@@ -69,10 +69,9 @@ export default function AdminQuestoesPage() {
           <form onSubmit={onSubmit} className="mt-4 space-y-3">
             <div>
               <Label htmlFor="prompt">Enunciado</Label>
-              <textarea
+              <Textarea
                 id="prompt"
                 required
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
                 rows={3}
                 value={form.prompt}
                 onChange={(e) => setForm({ ...form, prompt: e.target.value })}
@@ -94,9 +93,8 @@ export default function AdminQuestoesPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="correct">Resposta correta</Label>
-                <select
+                <Select
                   id="correct"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm"
                   value={form.correct_option}
                   onChange={(e) =>
                     setForm({
@@ -110,13 +108,12 @@ export default function AdminQuestoesPage() {
                       {o}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <Label htmlFor="theme">Tema</Label>
-                <select
+                <Select
                   id="theme"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm"
                   value={form.theme}
                   onChange={(e) =>
                     setForm({
@@ -130,10 +127,10 @@ export default function AdminQuestoesPage() {
                       {THEME_LABELS[t]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
-            {error && <p className="text-sm text-rose-400">{error}</p>}
+            {error && <p className="text-sm text-[var(--bad)]">{error}</p>}
             <Button type="submit" disabled={saving}>
               {saving ? "Salvando…" : "Adicionar"}
             </Button>
@@ -141,7 +138,7 @@ export default function AdminQuestoesPage() {
         </Card>
 
         <div className="space-y-2">
-          <p className="text-sm text-slate-400">{questions.length} no banco</p>
+          <p className="muted text-sm">{questions.length} no banco</p>
           {questions.map((q) => (
             <Card key={q.id} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>

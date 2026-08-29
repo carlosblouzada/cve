@@ -77,7 +77,7 @@ export default function AdminCodigosPage() {
             </div>
             <Button type="submit">Criar</Button>
           </form>
-          {error && <p className="mt-2 text-sm text-rose-400">{error}</p>}
+          {error && <p className="mt-2 text-sm text-[var(--bad)]">{error}</p>}
         </Card>
         <div className="space-y-2">
           {codes.map((c) => (

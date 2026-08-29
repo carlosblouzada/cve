@@ -1,0 +1,104 @@
+import { LEVELS, getLevelInfo } from "@/lib/levels";
+import { cn } from "@/lib/utils";
+
+function requirementLabel(examsRequired: number): string {
+  if (examsRequired === 0) return "Todo mundo recomeça assim no dia 1º";
+  return `${examsRequired} simulado${examsRequired > 1 ? "s" : ""} no mês`;
+}
+
+export function MedalLadder({ currentLevel }: { currentLevel: number }) {
+  return (
+    <ol className="rise-in-delay relative space-y-0">
+      {LEVELS.map((def, index) => {
+        const unlocked = currentLevel >= def.level;
+        const isCurrent = currentLevel === def.level;
+        const isLast = index === LEVELS.length - 1;
+
+        return (
+          <li key={def.level} className="relative flex gap-4 pb-6 last:pb-0">
+            {!isLast && (
+              <span
+                className={cn(
+                  "absolute left-[1.125rem] top-10 bottom-0 w-px -translate-x-1/2",
+                  unlocked ? "bg-[var(--signal)]/40" : "bg-[var(--line)]",
+                )}
+                aria-hidden
+              />
+            )}
+
+            <div
+              className={cn(
+                "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg ring-2",
+                isCurrent
+                  ? "bg-[var(--signal-soft)] ring-[var(--signal)]"
+                  : unlocked
+                    ? "bg-[var(--ink-elevated)] ring-[var(--signal)]/35"
+                    : "bg-[var(--ink-elevated)] ring-[var(--line)] grayscale",
+              )}
+              aria-hidden
+            >
+              {def.medal}
+            </div>
+
+            <div
+              className={cn(
+                "min-w-0 flex-1 rounded-xl border px-4 py-3",
+                isCurrent
+                  ? "border-[color-mix(in_srgb,var(--signal)_45%,var(--line))] bg-[var(--signal-soft)]/25 ring-1 ring-[var(--signal)]/40"
+                  : unlocked
+                    ? "border-[color-mix(in_srgb,var(--signal)_20%,var(--line))]"
+                    : "border-[var(--line)] opacity-60",
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="display font-bold leading-snug">{def.name}</h3>
+                {isCurrent && (
+                  <span className="rounded-full bg-[var(--signal-soft)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--signal)]">
+                    Atual
+                  </span>
+                )}
+                {unlocked && !isCurrent && (
+                  <span className="rounded-full bg-[var(--ok-soft)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ok)]">
+                    Desbloqueada
+                  </span>
+                )}
+                {!unlocked && (
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                    Bloqueada
+                  </span>
+                )}
+              </div>
+              <p className="muted mt-1 text-sm">{def.description}</p>
+              <p className="mt-1.5 text-xs text-[var(--muted)]">
+                {requirementLabel(def.examsRequired)}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function MedalLadderSummary({ currentLevel }: { currentLevel: number }) {
+  const info = getLevelInfo(currentLevel);
+  const next = LEVELS[currentLevel] ?? null;
+
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      <span className="text-2xl" aria-hidden>
+        {info.medal}
+      </span>
+      <div>
+        <p className="font-semibold">{info.name}</p>
+        {next ? (
+          <p className="muted text-xs">
+            Próxima: {next.medal} {next.name}
+          </p>
+        ) : (
+          <p className="text-xs text-[var(--ok)]">Patente máxima do mês</p>
+        )}
+      </div>
+    </div>
+  );
+}

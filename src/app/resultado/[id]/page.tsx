@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell, Badge, Button, Card } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
+import { UserLevelBadge } from "@/components/user-level-badge";
 import { getAuthProfile, requireAuthUser } from "@/lib/auth";
+import { getLevelInfo, levelFromMonthlyExams } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
 import {
   PASS_SCORE,
@@ -10,7 +12,7 @@ import {
   type AttemptMode,
   type QuestionTheme,
 } from "@/lib/types";
-import { cn, formatDuration } from "@/lib/utils";
+import { cn, currentMonthStartISO, formatDuration } from "@/lib/utils";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -19,15 +21,23 @@ export default async function ResultadoPage({ params }: Props) {
   const user = await requireAuthUser();
   const supabase = await createClient();
 
-  const [{ data: attempt }, profile] = await Promise.all([
+  const [{ data: attempt }, profile, { data: latestExam }] = await Promise.all([
     supabase
       .from("attempts")
       .select(
-        "id, user_id, score, apto, points, mode, theme, question_count, duration_seconds",
+        "id, user_id, score, apto, points, mode, theme, question_count, duration_seconds, created_at",
       )
       .eq("id", id)
       .single(),
     getAuthProfile(),
+    supabase
+      .from("attempts")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("mode", "exam")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   if (!attempt || attempt.user_id !== user.id) notFound();
@@ -46,6 +56,37 @@ export default async function ResultadoPage({ params }: Props) {
     isPractice && attempt.theme
       ? THEME_LABELS[attempt.theme as QuestionTheme]
       : null;
+
+  const isLatestExam = !isPractice && latestExam?.id === attempt.id;
+
+  let levelAtAttempt = 1;
+  let leveledUpMonthly = false;
+  if (!isPractice && attempt.created_at) {
+    const monthStart = currentMonthStartISO(new Date(attempt.created_at));
+    const [y, m] = monthStart.split("-").map(Number);
+    const nextMonth =
+      m === 12
+        ? `${y + 1}-01-01`
+        : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+
+    const { count } = await supabase
+      .from("attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("mode", "exam")
+      .gte("created_at", monthStart)
+      .lt("created_at", nextMonth)
+      .lte("created_at", attempt.created_at);
+
+    const monthlyCount = count ?? 0;
+    levelAtAttempt = levelFromMonthlyExams(monthlyCount);
+    leveledUpMonthly =
+      isLatestExam &&
+      levelFromMonthlyExams(monthlyCount) >
+        levelFromMonthlyExams(monthlyCount - 1);
+  }
+
+  const levelInfo = getLevelInfo(levelAtAttempt);
 
   return (
     <AppShell nav={<NavLinks isAdmin={profile?.role === "admin"} />}>
@@ -82,6 +123,24 @@ export default async function ResultadoPage({ params }: Props) {
               <p className="mt-1 text-sm text-[var(--muted)]">
                 Corte para apto: {PASS_SCORE} acertos
               </p>
+              {isLatestExam && leveledUpMonthly && (
+                <Card className="mt-5 border-[color-mix(in_srgb,var(--signal)_35%,var(--line))] bg-[var(--signal-soft)]/30 text-left">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-3xl" aria-hidden>
+                      {levelInfo.medal}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--signal)]">
+                        Evoluiu na patente do mês!
+                      </p>
+                      <p className="display text-lg font-bold">
+                        Agora você é {levelInfo.name}
+                      </p>
+                      <UserLevelBadge level={levelAtAttempt} className="mt-2" />
+                    </div>
+                  </div>
+                </Card>
+              )}
             </>
           )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -101,6 +160,9 @@ export default async function ResultadoPage({ params }: Props) {
                 </Link>
                 <Link href="/ranking">
                   <Button variant="secondary">Ver ranking</Button>
+                </Link>
+                <Link href="/medalhas">
+                  <Button variant="secondary">Minhas patentes</Button>
                 </Link>
               </>
             )}
@@ -131,27 +193,27 @@ export default async function ResultadoPage({ params }: Props) {
                 key={i}
                 className={cn(
                   row.is_correct
-                    ? "border-emerald-900/60"
-                    : "border-rose-900/60",
+                    ? "border-[color-mix(in_srgb,var(--ok)_45%,var(--line))]"
+                    : "border-[color-mix(in_srgb,var(--bad)_45%,var(--line))]",
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs text-slate-500">
+                  <p className="muted text-xs">
                     {i + 1}. {THEME_LABELS[q.theme]}
                   </p>
                   <Badge tone={row.is_correct ? "success" : "danger"}>
                     {row.is_correct ? "Certo" : "Errado"}
                   </Badge>
                 </div>
-                <p className="mt-2 text-sm">{q.prompt}</p>
-                <p className="mt-2 text-sm text-slate-400">
+                <p className="mt-2 text-sm text-[var(--text)]">{q.prompt}</p>
+                <p className="muted mt-2 text-sm">
                   Sua resposta:{" "}
-                  <strong className="text-slate-200">
+                  <strong className="text-[var(--text)]">
                     {row.selected_option}) {map[row.selected_option as "A"]}
                   </strong>
                 </p>
                 {!row.is_correct && (
-                  <p className="mt-1 text-sm text-emerald-400">
+                  <p className="mt-1 text-sm text-[var(--ok)]">
                     Correta: {q.correct_option}) {map[q.correct_option]}
                   </p>
                 )}

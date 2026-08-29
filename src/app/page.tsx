@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/auth";
 import { Button, Card } from "@/components/ui";
 import { CohortCard } from "@/components/cohort-card";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { COHORTS } from "@/lib/cohorts";
 
 export default async function HomePage() {
@@ -10,7 +11,10 @@ export default async function HomePage() {
   if (user) redirect("/dashboard");
 
   return (
-    <div className="page-shell flex min-h-screen items-center justify-center px-4 py-12">
+    <div className="page-shell relative flex min-h-screen items-center justify-center px-4 py-12">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <div className="page-content w-full max-w-3xl text-center">
         <p className="eyebrow rise-in mx-auto justify-center">
           Condutor de Veículo de Emergência

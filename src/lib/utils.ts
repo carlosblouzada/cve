@@ -1,4 +1,3 @@
-/** Week start (Monday) in America/Sao_Paulo as YYYY-MM-DD */
 export function currentWeekStartISO(date = new Date()): string {
   const fmt = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -16,6 +15,57 @@ export function currentWeekStartISO(date = new Date()): string {
   const diff = day === 0 ? -6 : 1 - day;
   local.setUTCDate(local.getUTCDate() + diff);
   return local.toISOString().slice(0, 10);
+}
+
+/** Monday of the previous week in America/Sao_Paulo as YYYY-MM-DD */
+export function previousWeekStartISO(date = new Date()): string {
+  const [y, m, d] = currentWeekStartISO(date).split("-").map(Number);
+  const prev = new Date(Date.UTC(y, m - 1, d, 12));
+  prev.setUTCDate(prev.getUTCDate() - 7);
+  return prev.toISOString().slice(0, 10);
+}
+
+export function getLastWeekChampion<T extends { week_start: string }>(
+  champions: T[],
+  date = new Date(),
+): T | null {
+  const prevWeek = previousWeekStartISO(date);
+  return champions.find((c) => c.week_start === prevWeek) ?? null;
+}
+
+/** First day of month in America/Sao_Paulo as YYYY-MM-DD */
+export function currentMonthStartISO(date = new Date()): string {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+  });
+  const parts = fmt.formatToParts(date);
+  const y = parts.find((p) => p.type === "year")!.value;
+  const m = parts.find((p) => p.type === "month")!.value;
+  return `${y}-${m}-01`;
+}
+
+export function formatMonthLabel(monthStartISO: string): string {
+  const [y, m] = monthStartISO.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1, 1, 12));
+  return new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    year: "numeric",
+  }).format(d);
+}
+
+/** Monday–Sunday label for a week_start ISO date (pt-BR). */
+export function formatWeekRange(weekStartISO: string): string {
+  const [y, m, d] = weekStartISO.split("-").map(Number);
+  const start = new Date(Date.UTC(y, m - 1, d, 12));
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 6);
+  const fmt = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+  });
+  return `${fmt.format(start)} – ${fmt.format(end)}`;
 }
 
 export function formatDuration(seconds: number | null | undefined): string {

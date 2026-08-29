@@ -173,7 +173,7 @@ export default function SimuladoPage() {
                       "flex w-full items-start gap-3 rounded-xl border px-3.5 py-3.5 text-left text-sm transition",
                       selected
                         ? "border-[var(--signal)] bg-[var(--signal-soft)]"
-                        : "border-[var(--line)] bg-[var(--ink)]/40 hover:border-[color-mix(in_srgb,var(--signal)_45%,var(--line))]",
+                        : "border-[var(--line)] bg-[var(--option-bg)] hover:border-[color-mix(in_srgb,var(--signal)_45%,var(--line))]",
                     )}
                   >
                     <span
@@ -181,7 +181,7 @@ export default function SimuladoPage() {
                         "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
                         selected
                           ? "bg-[var(--signal)] text-[#1a1200]"
-                          : "bg-white/5 text-[var(--signal)]",
+                          : "bg-[var(--option-bg)] text-[var(--signal)]",
                       )}
                     >
                       {key}
