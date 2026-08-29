@@ -14,27 +14,16 @@ export function LevelMedal({
   /** Patente ainda não alcançada no mês — exibe emblema/emoji esmaecido */
   locked?: boolean;
 }) {
-  const emblemSize = { sm: 18, md: 22, lg: 32 }[size];
+  const emblemSize = { sm: 20, md: 24, lg: 36 }[size];
   const emojiSize = { sm: "text-sm", md: "text-base", lg: "text-xl" }[size];
 
-  if (levelInfo.emblem && !locked) {
+  if (levelInfo.emblem) {
     return (
       <CveEmblem
-        variant={levelInfo.emblem}
+        variant={locked ? "muted" : levelInfo.emblem}
         size={emblemSize}
         className={className}
       />
-    );
-  }
-
-  if (levelInfo.emblem && locked) {
-    return (
-      <span
-        className={cn(emojiSize, "opacity-40 grayscale", className)}
-        aria-hidden
-      >
-        {levelInfo.medal}
-      </span>
     );
   }
 

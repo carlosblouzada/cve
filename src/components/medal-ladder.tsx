@@ -14,6 +14,7 @@ export function MedalLadder({ currentLevel }: { currentLevel: number }) {
         const unlocked = currentLevel >= def.level;
         const isCurrent = currentLevel === def.level;
         const isLast = index === LEVELS.length - 1;
+        const isLegend = def.level === 10;
 
         return (
           <li key={def.level} className="relative flex gap-4 pb-6 last:pb-0">
@@ -21,6 +22,7 @@ export function MedalLadder({ currentLevel }: { currentLevel: number }) {
               <span
                 className={cn(
                   "absolute left-[1.125rem] top-10 bottom-0 w-px -translate-x-1/2",
+                  isLegend && "left-[1.25rem]",
                   unlocked ? "bg-[var(--signal)]/40" : "bg-[var(--line)]",
                 )}
                 aria-hidden
@@ -29,22 +31,34 @@ export function MedalLadder({ currentLevel }: { currentLevel: number }) {
 
             <div
               className={cn(
-                "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2",
-                isCurrent
-                  ? "bg-[var(--signal-soft)] ring-[var(--signal)]"
-                  : unlocked
-                    ? "bg-[var(--ink-elevated)] ring-[var(--signal)]/35"
-                    : "bg-[var(--ink-elevated)] ring-[var(--line)] opacity-70",
+                "relative z-10 flex shrink-0 items-center justify-center rounded-full ring-2",
+                isLegend ? "h-10 w-10" : "h-9 w-9",
+                isCurrent && isLegend
+                  ? "bg-[var(--signal-soft)] ring-amber-400/70 shadow-[0_0_14px_rgba(234,179,8,0.35)]"
+                  : isCurrent
+                    ? "bg-[var(--signal-soft)] ring-[var(--signal)]"
+                    : unlocked && isLegend
+                      ? "bg-[var(--ink-elevated)] ring-amber-400/50"
+                      : unlocked
+                        ? "bg-[var(--ink-elevated)] ring-[var(--signal)]/35"
+                        : "bg-[var(--ink-elevated)] ring-[var(--line)]",
+                !unlocked && !isLegend && "opacity-70",
               )}
               aria-hidden
             >
-              <LevelMedal levelInfo={def} size="sm" locked={!unlocked} />
+              <LevelMedal
+                levelInfo={def}
+                size={isLegend ? "md" : "sm"}
+                locked={!unlocked}
+              />
             </div>
 
             <div
               className={cn(
                 "min-w-0 flex-1 rounded-xl border px-4 py-3",
-                isCurrent
+                isCurrent && isLegend
+                  ? "border-amber-400/40 bg-[color-mix(in_srgb,#eab308_12%,var(--signal-soft))] ring-1 ring-amber-400/30"
+                  : isCurrent
                   ? "border-[color-mix(in_srgb,var(--signal)_45%,var(--line))] bg-[var(--signal-soft)]/25 ring-1 ring-[var(--signal)]/40"
                   : unlocked
                     ? "border-[color-mix(in_srgb,var(--signal)_20%,var(--line))]"
@@ -91,8 +105,14 @@ export function MedalLadderSummary({ currentLevel }: { currentLevel: number }) {
       <div>
         <p className="font-semibold">{info.name}</p>
         {next ? (
-          <p className="muted text-xs">
-            Próxima: {next.medal} {next.name}
+          <p className="muted flex items-center gap-1.5 text-xs">
+            Próxima:
+            {next.emblem ? (
+              <LevelMedal levelInfo={next} size="sm" locked />
+            ) : (
+              <span aria-hidden>{next.medal}</span>
+            )}
+            {next.name}
           </p>
         ) : (
           <p className="text-xs text-[var(--ok)]">Patente máxima do mês</p>
