@@ -17,6 +17,47 @@ export function currentWeekStartISO(date = new Date()): string {
   return local.toISOString().slice(0, 10);
 }
 
+/** Today in America/Sao_Paulo as YYYY-MM-DD */
+export function todayStartISO(date = new Date()): string {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  return fmt.format(date);
+}
+
+/** Midnight at the start of a calendar day in America/Sao_Paulo as UTC ISO. */
+export function spDateToUTCStart(isoDate: string): string {
+  return `${isoDate}T03:00:00.000Z`;
+}
+
+/** Day of week in America/Sao_Paulo: 0 = Sunday … 6 = Saturday. */
+export function getDayOfWeekSP(date = new Date()): number {
+  const label = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short",
+  }).format(date);
+  const map: Record<string, number> = {
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
+  };
+  return map[label] ?? 0;
+}
+
+/** Days until Sunday (fim da semana do ranking, seg–dom). */
+export function daysUntilWeekEndSP(date = new Date()): number {
+  const day = getDayOfWeekSP(date);
+  if (day === 0) return 0;
+  return 7 - day;
+}
+
 /** Monday of the previous week in America/Sao_Paulo as YYYY-MM-DD */
 export function previousWeekStartISO(date = new Date()): string {
   const [y, m, d] = currentWeekStartISO(date).split("-").map(Number);

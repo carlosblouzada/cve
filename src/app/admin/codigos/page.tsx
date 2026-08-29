@@ -3,7 +3,11 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AppShell, Badge, Button, Card, Input, Label } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
-import { createClient } from "@/lib/supabase/client";
+import {
+  createClassCode,
+  listClassCodes,
+  toggleClassCode,
+} from "./actions";
 
 type ClassCode = {
   id: string;
@@ -16,14 +20,15 @@ export default function AdminCodigosPage() {
   const [codes, setCodes] = useState<ClassCode[]>([]);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   async function load() {
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("class_codes")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setCodes((data as ClassCode[]) ?? []);
+    const result = await listClassCodes();
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
+    setCodes(result.data as ClassCode[]);
   }
 
   useEffect(() => {
@@ -33,17 +38,11 @@ export default function AdminCodigosPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const { error: err } = await supabase.from("class_codes").insert({
-      code: code.trim().toUpperCase(),
-      created_by: user?.id,
-      active: true,
-    });
-    if (err) {
-      setError(err.message);
+    setSaving(true);
+    const result = await createClassCode(code);
+    setSaving(false);
+    if ("error" in result) {
+      setError(result.error);
       return;
     }
     setCode("");
@@ -51,11 +50,12 @@ export default function AdminCodigosPage() {
   }
 
   async function toggle(c: ClassCode) {
-    const supabase = createClient();
-    await supabase
-      .from("class_codes")
-      .update({ active: !c.active })
-      .eq("id", c.id);
+    setError(null);
+    const result = await toggleClassCode(c.id, c.active);
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
     await load();
   }
 
@@ -75,7 +75,9 @@ export default function AdminCodigosPage() {
                 placeholder="CVE2026B"
               />
             </div>
-            <Button type="submit">Criar</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Criando…" : "Criar"}
+            </Button>
           </form>
           {error && <p className="mt-2 text-sm text-[var(--bad)]">{error}</p>}
         </Card>

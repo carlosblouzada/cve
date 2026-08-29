@@ -1,35 +1,27 @@
 import Link from "next/link";
 import { AppShell, Badge, Button, Card, PageHeader } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
-import { MonthlyChampionBanner } from "@/components/monthly-champion-banner";
-import { RivalCard } from "@/components/rival-card";
+import { StudyReminderPanel } from "@/components/study-reminder-panel";
 import { StudyStreakCard } from "@/components/study-streak-card";
-import { UserLevelBadge } from "@/components/user-level-badge";
-import { WeeklyChampionBanner } from "@/components/weekly-champion-banner";
-import { COHORTS } from "@/lib/cohorts";
 import { debugLog } from "@/lib/debug-log";
-import { getMonthlyRival, getWeeklyRival } from "@/lib/competition";
+import { assembleStudyReminderContext } from "@/lib/study-reminder-data";
+import { buildStudyReminderDigest } from "@/lib/study-reminders";
 import { getAuthProfile, requireAuthUser } from "@/lib/auth";
 import {
-  examsUntilNextLevel,
   getLevelInfo,
-  getNextLevelInfo,
   levelFromMonthlyExams,
 } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
 import type {
-  MonthlyChampionRow,
   MonthlyMedalboardRow,
-  WeeklyChampionRow,
   WeeklyLeaderboardRow,
 } from "@/lib/types";
-import { EXAM_TIME_MINUTES, PASS_SCORE } from "@/lib/types";
+import { EXAM_TIME_MINUTES } from "@/lib/types";
 import {
   currentMonthStartISO,
   currentWeekStartISO,
-  formatMonthLabel,
-  getLastMonthChampion,
-  getLastWeekChampion,
+  spDateToUTCStart,
+  todayStartISO,
 } from "@/lib/utils";
 
 export default async function DashboardPage() {
@@ -59,9 +51,9 @@ export default async function DashboardPage() {
     { data: attempts },
     { data: weekRows },
     { data: monthRows },
-    { data: weekChampions },
-    { data: monthChampions },
     { data: streak },
+    { data: weekActivity },
+    { data: todayActivity },
   ] = await Promise.all([
     supabase
       .from("attempts")
@@ -72,9 +64,18 @@ export default async function DashboardPage() {
       .limit(5),
     supabase.rpc("get_weekly_leaderboard", { p_week: weekStart }),
     supabase.rpc("get_monthly_medalboard", { p_month: monthStart }),
-    supabase.rpc("get_weekly_champions"),
-    supabase.rpc("get_monthly_champions"),
     supabase.rpc("get_study_streak", { p_user_id: user.id }),
+    supabase
+      .from("attempts")
+      .select("mode")
+      .eq("user_id", user.id)
+      .gte("created_at", spDateToUTCStart(weekStart)),
+    supabase
+      .from("attempts")
+      .select("id")
+      .eq("user_id", user.id)
+      .gte("created_at", spDateToUTCStart(todayStartISO()))
+      .limit(1),
   ]);
 
   debugLog({
@@ -91,96 +92,85 @@ export default async function DashboardPage() {
 
   const weekBoard = (weekRows as WeeklyLeaderboardRow[]) ?? [];
   const monthBoard = (monthRows as MonthlyMedalboardRow[]) ?? [];
-  const lastWeekChampion = getLastWeekChampion(
-    (weekChampions as WeeklyChampionRow[]) ?? [],
-  );
-  const lastMonthChampion = getLastMonthChampion(
-    (monthChampions as MonthlyChampionRow[]) ?? [],
-  );
-
-  const weeklyRival = getWeeklyRival(weekBoard, user.id);
-  const monthlyRival = getMonthlyRival(monthBoard, user.id);
   const studyStreak = (streak as number) ?? 0;
 
   const myWeekRank = weekBoard.findIndex((r) => r.user_id === user.id);
   const myMonth = monthBoard.find((r) => r.user_id === user.id);
   const myMonthRank = monthBoard.findIndex((r) => r.user_id === user.id);
   const monthlyExams = myMonth?.exam_count ?? 0;
-  const monthlyPoints = myMonth?.total_points ?? 0;
   const level = levelFromMonthlyExams(monthlyExams);
   const levelInfo = getLevelInfo(level);
-  const nextLevel = getNextLevelInfo(level);
-  const untilNext = examsUntilNextLevel(monthlyExams);
 
   const last = attempts?.[0];
   const isAdmin = profile.role === "admin";
   const firstName = profile.full_name.split(" ")[0];
+
+  const reminderDigest = buildStudyReminderDigest(
+    assembleStudyReminderContext({
+      fullName: profile.full_name,
+      weekStart,
+      studyStreak,
+      studiedToday: (todayActivity?.length ?? 0) > 0,
+      weekAttempts: weekActivity ?? [],
+      weekBoard,
+      monthBoard,
+      userId: user.id,
+      lastExam: last
+        ? {
+            score: last.score,
+            apto: last.apto,
+            createdAt: last.created_at,
+          }
+        : null,
+    }),
+  );
+  const showPushOptIn = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
 
   return (
     <AppShell nav={<NavLinks isAdmin={isAdmin} />}>
       <PageHeader
         eyebrow="Painel do aluno"
         title={`Olá, ${firstName}`}
-        description={`Prova com 30 questões · Apto com ${PASS_SCORE}+ acertos`}
+        description="Escolha como quer estudar hoje."
       />
 
-      {lastWeekChampion && (
-        <WeeklyChampionBanner
-          champion={lastWeekChampion}
-          userId={user.id}
-          className="mb-5"
-        />
-      )}
-
-      {lastMonthChampion && (
-        <MonthlyChampionBanner
-          champion={lastMonthChampion}
-          userId={user.id}
-          className="mb-5"
-        />
-      )}
-
-      <RivalCard
-        weeklyRival={weeklyRival}
-        monthlyRival={monthlyRival}
-        className="mb-5"
-      />
-
-      <Card className="rise-in-delay mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-4">
-          <span className="text-4xl" aria-hidden>
-            {levelInfo.medal}
-          </span>
+      <div className="rise-in mb-5 grid gap-4 sm:grid-cols-2">
+        <Card className="flex flex-col gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="display text-xl font-bold">{levelInfo.name}</h2>
-              <UserLevelBadge level={level} showLabel={false} size="sm" />
-            </div>
+            <h2 className="display text-xl font-bold">Simulado oficial</h2>
             <p className="muted mt-1 text-sm">
-              Patente de {formatMonthLabel(monthStart)} · reinicia todo dia 1º
+              30 questões · {EXAM_TIME_MINUTES} min · pontua no ranking.
             </p>
-            <p className="muted mt-1 text-sm">{levelInfo.description}</p>
-            {nextLevel ? (
-              <p className="mt-2 text-sm text-[var(--signal)]">
-                Próxima: {nextLevel.medal} {nextLevel.name} — faltam{" "}
-                {untilNext} simulado{untilNext !== 1 ? "s" : ""} neste mês
-              </p>
-            ) : (
-              <p className="mt-2 text-sm text-[var(--ok)]">
-                Patente máxima do mês! Continue acumulando pontos.
-              </p>
-            )}
           </div>
-        </div>
-        <Link href="/medalhas">
-          <Button variant="secondary" className="w-full sm:w-auto">
-            Ver patentes do mês
-          </Button>
-        </Link>
-      </Card>
+          <Link href="/simulado" className="mt-auto">
+            <Button className="w-full">Iniciar simulado</Button>
+          </Link>
+        </Card>
 
-      <div className="rise-in-delay grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Card className="flex flex-col gap-4">
+          <div>
+            <h2 className="display text-xl font-bold">Treinar um tema</h2>
+            <p className="muted mt-1 text-sm">
+              Bloco por categoria. Conta na sequência, sem pontos.
+            </p>
+          </div>
+          <Link href="/treino" className="mt-auto">
+            <Button variant="secondary" className="w-full">
+              Escolher categoria
+            </Button>
+          </Link>
+        </Card>
+      </div>
+
+      <StudyReminderPanel
+        digest={reminderDigest}
+        showPushOptIn={showPushOptIn}
+        compact
+      />
+
+      <div className="rise-in-delay grid gap-4 sm:grid-cols-3">
         <StudyStreakCard streak={studyStreak} />
+
         <Card>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
             Último simulado
@@ -193,80 +183,43 @@ export default async function DashboardPage() {
               </Badge>
             </div>
           )}
+          {!last && (
+            <p className="muted mt-2 text-sm">Faça seu primeiro simulado.</p>
+          )}
         </Card>
+
         <Card>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-            Ranking da semana
+            Seu progresso
           </p>
-          <p className="stat-value mt-3">
-            {myWeekRank >= 0 ? `#${myWeekRank + 1}` : "—"}
-          </p>
-          <p className="muted mt-2 text-sm">
-            {weekBoard.length} alunos · pontos semanais
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-            Simulados no mês
-          </p>
-          <p className="stat-value mt-3">{monthlyExams}</p>
-          <p className="muted mt-2 text-sm">
-            {myMonthRank >= 0
-              ? `#${myMonthRank + 1} em treino mensal`
-              : "faça um simulado"}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-            Pontos do mês
-          </p>
-          <p className="stat-value mt-3 text-[var(--ok)]">{monthlyPoints}</p>
-          <p className="muted mt-2 text-sm">soma dos simulados oficiais</p>
+          <div className="mt-3 space-y-3">
+            <Link
+              href="/ranking"
+              className="flex items-center justify-between gap-2 rounded-lg px-1 py-0.5 transition hover:bg-[var(--hover)]"
+            >
+              <span className="text-sm">Ranking da semana</span>
+              <span className="font-semibold text-[var(--signal)]">
+                {myWeekRank >= 0 ? `#${myWeekRank + 1}` : "—"}
+              </span>
+            </Link>
+            <Link
+              href="/medalhas"
+              className="flex items-center justify-between gap-2 rounded-lg px-1 py-0.5 transition hover:bg-[var(--hover)]"
+            >
+              <span className="text-sm">Patente do mês</span>
+              <span className="font-semibold">
+                {levelInfo.medal} {levelInfo.name}
+              </span>
+            </Link>
+          </div>
+          {myMonthRank >= 0 && (
+            <p className="muted mt-3 text-xs">
+              #{myMonthRank + 1} no ranking mensal · {monthlyExams} simulado
+              {monthlyExams !== 1 ? "s" : ""}
+            </p>
+          )}
         </Card>
       </div>
-
-      <Card className="rise-in-delay-2 mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="display text-2xl font-bold">Simulado oficial</h2>
-          <p className="muted mt-1 text-sm">
-            30 questões mistas · {EXAM_TIME_MINUTES} min (padrão DETRAN) · pontos no ranking
-            semanal e patente mensal.
-          </p>
-        </div>
-        <Link href="/simulado">
-          <Button className="w-full px-6 sm:w-auto">Iniciar simulado</Button>
-        </Link>
-      </Card>
-
-      <Card className="rise-in-delay-2 mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="display text-xl font-bold">Treinar um tema</h2>
-          <p className="muted mt-1 text-sm">
-            Bloco de 10 a 30 questões de uma categoria. Conta na sequência de
-            estudo — sem pontos no ranking.
-          </p>
-        </div>
-        <Link href="/treino">
-          <Button variant="secondary" className="w-full px-6 sm:w-auto">
-            Escolher categoria
-          </Button>
-        </Link>
-      </Card>
-
-      <Card className="rise-in-delay-2 mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="display text-xl font-bold">Turmas do curso</h2>
-          <p className="muted mt-1 text-sm">
-            {COHORTS.length} turmas formadas em 2026 — veja a foto da Turma 02 e
-            o histórico.
-          </p>
-        </div>
-        <Link href="/turmas">
-          <Button variant="secondary" className="w-full px-6 sm:w-auto">
-            Ver turmas
-          </Button>
-        </Link>
-      </Card>
     </AppShell>
   );
 }

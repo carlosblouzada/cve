@@ -1,12 +1,13 @@
 import { AppShell, Badge, Card, PageHeader } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
 import { MedalLadder } from "@/components/medal-ladder";
+import { MonthlyChampionBanner } from "@/components/monthly-champion-banner";
 import { UserLevelBadge } from "@/components/user-level-badge";
 import { requireActiveProfile } from "@/lib/auth";
 import { getLevelInfo, levelFromMonthlyExams } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
 import type { MonthlyChampionRow, MonthlyMedalboardRow } from "@/lib/types";
-import { cn, currentMonthStartISO, formatMonthLabel } from "@/lib/utils";
+import { cn, currentMonthStartISO, formatMonthLabel, getLastMonthChampion } from "@/lib/utils";
 
 function MedalboardRow({
   row,
@@ -76,6 +77,9 @@ export default async function MedalhasPage() {
   const pastChampions = ((champions as MonthlyChampionRow[]) ?? []).filter(
     (c) => c.month_start !== monthStart,
   );
+  const lastMonthChampion = getLastMonthChampion(
+    (champions as MonthlyChampionRow[]) ?? [],
+  );
   const myIndex = board.findIndex((r) => r.user_id === user.id);
   const myRow = myIndex >= 0 ? board[myIndex] : null;
   const monthlyExams = myRow?.exam_count ?? 0;
@@ -91,6 +95,14 @@ export default async function MedalhasPage() {
         title="Medalhas do mês"
         description={`${formatMonthLabel(monthStart)} · ranking semanal é por pontos; patentes reiniciam dia 1º e premiam quem treina mais.`}
       />
+
+      {lastMonthChampion && (
+        <MonthlyChampionBanner
+          champion={lastMonthChampion}
+          userId={user.id}
+          className="mb-5"
+        />
+      )}
 
       {myRow && (
         <Card className="rise-in-delay mb-5 border-[color-mix(in_srgb,var(--signal)_30%,var(--line))]">

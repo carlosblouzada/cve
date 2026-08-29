@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { AppShell, Badge, Card, PageHeader } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
+import { RivalCard } from "@/components/rival-card";
 import { UserLevelBadge } from "@/components/user-level-badge";
 import { WeeklyChampionBanner } from "@/components/weekly-champion-banner";
 import { createClient } from "@/lib/supabase/client";
+import type { RivalInfo } from "@/lib/competition";
 import type { WeeklyChampionRow, WeeklyLeaderboardRow } from "@/lib/types";
 import {
   cn,
@@ -131,11 +133,15 @@ export function RankingClient({
   userId,
   initialRows,
   initialChampions,
+  weeklyRival,
+  monthlyRival,
 }: {
   isAdmin: boolean;
   userId: string;
   initialRows: WeeklyLeaderboardRow[];
   initialChampions: WeeklyChampionRow[];
+  weeklyRival: RivalInfo | null;
+  monthlyRival: RivalInfo | null;
 }) {
   const [rows, setRows] = useState(initialRows);
   const [champions, setChampions] = useState(initialChampions);
@@ -188,6 +194,12 @@ export function RankingClient({
           className="mb-6"
         />
       )}
+
+      <RivalCard
+        weeklyRival={weeklyRival}
+        monthlyRival={monthlyRival}
+        className="mb-6"
+      />
 
       <div className="rise-in-delay mb-4">
         <h2 className="display text-lg font-bold">Ranking desta semana</h2>

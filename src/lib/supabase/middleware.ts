@@ -11,8 +11,15 @@ function hasAuthCookie(request: NextRequest) {
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const mwStart = Date.now();
+
+  if (path.startsWith("/api/cron/")) {
+    return NextResponse.next({ request });
+  }
+
   const isAuthPage =
-    path.startsWith("/login") || path.startsWith("/cadastro");
+    path.startsWith("/login") ||
+    path.startsWith("/cadastro") ||
+    path.startsWith("/auth/");
   const isPublic = path === "/" || isAuthPage;
 
   if (isPublic && !hasAuthCookie(request)) {

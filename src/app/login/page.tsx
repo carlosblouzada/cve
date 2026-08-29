@@ -24,7 +24,14 @@ export default function LoginPage() {
     });
     setLoading(false);
     if (err) {
-      setError(err.message);
+      const msg = err.message.toLowerCase();
+      if (msg.includes("email not confirmed")) {
+        setError(
+          "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada (e o spam).",
+        );
+      } else {
+        setError(err.message);
+      }
       return;
     }
     router.push("/dashboard");
