@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Button, Card } from "@/components/ui";
+import { CohortCard } from "@/components/cohort-card";
+import { COHORTS } from "@/lib/cohorts";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -48,6 +50,22 @@ export default async function HomePage() {
               <p className="muted mt-1 text-sm">{item.desc}</p>
             </Card>
           ))}
+        </div>
+
+        <div className="rise-in-delay-2 mt-14 text-left">
+          <p className="eyebrow">Turmas 2026</p>
+          <h2 className="display mt-2 text-2xl font-bold sm:text-3xl">
+            Quem já passou pelo curso
+          </h2>
+          <p className="muted mt-2 max-w-2xl text-sm sm:text-base">
+            Duas turmas formadas em 2026. A 2ª turma tem foto oficial do
+            encerramento do curso.
+          </p>
+          <div className="mt-6 grid gap-5 lg:grid-cols-2">
+            {COHORTS.map((cohort) => (
+              <CohortCard key={cohort.id} cohort={cohort} />
+            ))}
+          </div>
         </div>
       </div>
     </div>

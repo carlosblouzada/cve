@@ -11,6 +11,7 @@ const links = [
   { href: "/simulado", label: "Simulado" },
   { href: "/treino", label: "Treino" },
   { href: "/ranking", label: "Ranking" },
+  { href: "/turmas", label: "Turmas" },
   { href: "/historico", label: "Histórico" },
 ];
 

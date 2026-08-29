@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell, Badge, Button, Card, PageHeader } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
+import { COHORTS } from "@/lib/cohorts";
 import { createClient } from "@/lib/supabase/server";
 import { PASS_SCORE } from "@/lib/types";
 import { currentWeekStartISO } from "@/lib/utils";
@@ -119,6 +120,21 @@ export default async function DashboardPage() {
         <Link href="/treino">
           <Button variant="secondary" className="w-full px-6 sm:w-auto">
             Escolher categoria
+          </Button>
+        </Link>
+      </Card>
+
+      <Card className="rise-in-delay-2 mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="display text-xl font-bold">Turmas do curso</h2>
+          <p className="muted mt-1 text-sm">
+            {COHORTS.length} turmas formadas em 2026 — veja a foto da 2ª turma e
+            o histórico.
+          </p>
+        </div>
+        <Link href="/turmas">
+          <Button variant="secondary" className="w-full px-6 sm:w-auto">
+            Ver turmas
           </Button>
         </Link>
       </Card>
