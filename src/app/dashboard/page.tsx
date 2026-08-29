@@ -3,22 +3,14 @@ import { redirect } from "next/navigation";
 import { AppShell, Badge, Button, Card, PageHeader } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
 import { COHORTS } from "@/lib/cohorts";
+import { getAuthProfile, requireAuthUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PASS_SCORE } from "@/lib/types";
 import { currentWeekStartISO } from "@/lib/utils";
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  const user = await requireAuthUser();
+  const profile = await getAuthProfile();
 
   if (!profile?.active) {
     return (
@@ -33,18 +25,19 @@ export default async function DashboardPage() {
     );
   }
 
+  const supabase = await createClient();
   const weekStart = currentWeekStartISO();
-  const { data: attempts } = await supabase
-    .from("attempts")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("mode", "exam")
-    .order("created_at", { ascending: false })
-    .limit(5);
 
-  const { data: weekRows } = await supabase.rpc("get_weekly_leaderboard", {
-    p_week: weekStart,
-  });
+  const [{ data: attempts }, { data: weekRows }] = await Promise.all([
+    supabase
+      .from("attempts")
+      .select("score, apto, points, created_at")
+      .eq("user_id", user.id)
+      .eq("mode", "exam")
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase.rpc("get_weekly_leaderboard", { p_week: weekStart }),
+  ]);
 
   const myRank =
     (weekRows as { user_id: string }[] | null)?.findIndex(

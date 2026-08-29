@@ -1,33 +1,26 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { AppShell, Badge, Card } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
+import { requireActiveProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { THEME_LABELS, type AttemptMode, type QuestionTheme } from "@/lib/types";
 import { formatDuration } from "@/lib/utils";
 
 export default async function HistoricoPage() {
+  const { user, profile } = await requireActiveProfile();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
 
   const { data: attempts } = await supabase
     .from("attempts")
-    .select("*")
+    .select(
+      "id, score, apto, points, mode, theme, question_count, duration_seconds, created_at",
+    )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(40);
 
   return (
-    <AppShell nav={<NavLinks isAdmin={profile?.role === "admin"} />}>
+    <AppShell nav={<NavLinks isAdmin={profile.role === "admin"} />}>
       <div className="space-y-4">
         <div>
           <h1 className="display text-2xl font-bold">Meu histórico</h1>

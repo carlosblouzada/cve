@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
 import { Button, Card } from "@/components/ui";
 import { CohortCard } from "@/components/cohort-card";
 import { COHORTS } from "@/lib/cohorts";
 
 export default async function HomePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (user) redirect("/dashboard");
 
   return (

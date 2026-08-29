@@ -2,26 +2,14 @@ import { AppShell, PageHeader } from "@/components/ui";
 import { CohortCard } from "@/components/cohort-card";
 import { NavLinks } from "@/components/nav-links";
 import { COHORTS } from "@/lib/cohorts";
-import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
+import { requireActiveProfile } from "@/lib/auth";
 
 export default async function TurmasPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
+  const { profile } = await requireActiveProfile();
   const sorted = [...COHORTS].sort((a, b) => a.order - b.order);
 
   return (
-    <AppShell nav={<NavLinks isAdmin={profile?.role === "admin"} />}>
+    <AppShell nav={<NavLinks isAdmin={profile.role === "admin"} />}>
       <PageHeader
         eyebrow="Histórico do curso"
         title="Turmas CVE"

@@ -2,25 +2,24 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell, Card, PageHeader } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
+import { requireAuthUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminHomePage() {
+  await requireAuthUser();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
 
-  const { count: qCount } = await supabase
-    .from("questions")
-    .select("*", { count: "exact", head: true });
-  const { count: studentCount } = await supabase
-    .from("profiles")
-    .select("*", { count: "exact", head: true })
-    .eq("role", "student");
-  const { count: attemptCount } = await supabase
-    .from("attempts")
-    .select("*", { count: "exact", head: true });
+  const [{ count: qCount }, { count: studentCount }, { count: attemptCount }] =
+    await Promise.all([
+      supabase
+        .from("questions")
+        .select("*", { count: "exact", head: true }),
+      supabase
+        .from("profiles")
+        .select("*", { count: "exact", head: true })
+        .eq("role", "student"),
+      supabase.from("attempts").select("*", { count: "exact", head: true }),
+    ]);
 
   return (
     <AppShell nav={<NavLinks isAdmin />}>

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { AppShell, Badge, Button, Card } from "@/components/ui";
 import { NavLinks } from "@/components/nav-links";
+import { getAuthProfile, requireAuthUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   PASS_SCORE,
@@ -15,17 +16,19 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function ResultadoPage({ params }: Props) {
   const { id } = await params;
+  const user = await requireAuthUser();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
 
-  const { data: attempt } = await supabase
-    .from("attempts")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const [{ data: attempt }, profile] = await Promise.all([
+    supabase
+      .from("attempts")
+      .select(
+        "id, user_id, score, apto, points, mode, theme, question_count, duration_seconds",
+      )
+      .eq("id", id)
+      .single(),
+    getAuthProfile(),
+  ]);
 
   if (!attempt || attempt.user_id !== user.id) notFound();
 
@@ -35,12 +38,6 @@ export default async function ResultadoPage({ params }: Props) {
       "selected_option, is_correct, question:questions(id, prompt, option_a, option_b, option_c, option_d, correct_option, theme)",
     )
     .eq("attempt_id", id);
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
 
   const mode = (attempt.mode ?? "exam") as AttemptMode;
   const isPractice = mode === "practice";

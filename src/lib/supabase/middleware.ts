@@ -1,7 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function hasAuthCookie(request: NextRequest) {
+  return request.cookies.getAll().some(
+    (c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"),
+  );
+}
+
 export async function updateSession(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const isAuthPage =
+    path.startsWith("/login") || path.startsWith("/cadastro");
+  const isPublic = path === "/" || isAuthPage;
+
+  if (isPublic && !hasAuthCookie(request)) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -29,12 +44,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
-  const isAuthPage =
-    path.startsWith("/login") || path.startsWith("/cadastro");
-  const isPublic = path === "/" || isAuthPage;
-
-  if (!user && !isPublic && path !== "/") {
+  if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
