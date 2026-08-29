@@ -5,8 +5,11 @@ import { Button, Card } from "@/components/ui";
 import { CveEmblem } from "@/components/cve-emblem";
 import {
   EXAM_SIZE,
+  EXAM_THEME_QUOTAS,
   EXAM_TIME_MINUTES,
   PASS_SCORE,
+  THEME_LABELS,
+  THEME_KEYS,
 } from "@/lib/types";
 
 export function ExamBriefingModal({ onStart }: { onStart: () => void }) {
@@ -46,7 +49,14 @@ export function ExamBriefingModal({ onStart }: { onStart: () => void }) {
             </span>
             <span>
               <strong className="text-[var(--text)]">{EXAM_SIZE} questões</strong>{" "}
-              mistas, como na prova teórica do DETRAN.
+              com foco em legislação e direção defensiva:
+              <ul className="muted mt-2 space-y-1 pl-4">
+                {THEME_KEYS.map((key) => (
+                  <li key={key}>
+                    {THEME_LABELS[key]}: {EXAM_THEME_QUOTAS[key]}
+                  </li>
+                ))}
+              </ul>
             </span>
           </li>
           <li className="flex gap-3">

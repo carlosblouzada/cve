@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "setup:reminders": "node scripts/setup-reminders.mjs",
-    "import:cetve": "node scripts/import-cetve-from-html.mjs"
+    "import:cetve": "node scripts/import-cetve-from-html.mjs",
+    "import:questions": "node scripts/import-questions.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
@@ -27,6 +28,7 @@
     "@types/web-push": "^3.6.4",
     "eslint": "^9",
     "eslint-config-next": "16.3.3",
+    "pdf-parse": "^2.4.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

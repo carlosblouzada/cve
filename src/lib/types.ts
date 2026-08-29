@@ -106,6 +106,13 @@ export const THEME_LABELS: Record<QuestionTheme, string> = {
 
 export const PASS_SCORE = 21;
 export const EXAM_SIZE = 30;
+/** Distribuição fixa do simulado oficial (30 questões) */
+export const EXAM_THEME_QUOTAS: Record<QuestionTheme, number> = {
+  legislacao: 12,
+  direcao_defensiva: 12,
+  primeiros_socorros: 3,
+  relacionamento: 3,
+};
 /** Prova teórica no DETRAN — Res. CONTRAN 1020/2025, art. 31 §2º (mín. 60 min) */
 export const EXAM_TIME_MINUTES = 60;
 export const EXAM_TIME_SECONDS = EXAM_TIME_MINUTES * 60;
