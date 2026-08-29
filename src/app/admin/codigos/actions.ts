@@ -1,20 +1,25 @@
 "use server";
 
+import type { User } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { getAuthProfile, getAuthUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-async function requireAdmin() {
+type ActionError = { error: string };
+
+async function requireAdmin(): Promise<{ user: User } | ActionError> {
   const user = await getAuthUser();
-  if (!user) return { error: "Faça login para continuar." as const };
+  if (!user) return { error: "Faça login para continuar." };
   const profile = await getAuthProfile();
   if (!profile?.active || profile.role !== "admin") {
-    return { error: "Sem permissão de administrador." as const };
+    return { error: "Sem permissão de administrador." };
   }
-  return { user } as const;
+  return { user };
 }
 
-export async function listClassCodes() {
+export async function listClassCodes(): Promise<
+  { data: Record<string, unknown>[] } | ActionError
+> {
   const gate = await requireAdmin();
   if ("error" in gate) return gate;
 
@@ -28,7 +33,9 @@ export async function listClassCodes() {
   return { data: data ?? [] };
 }
 
-export async function createClassCode(code: string) {
+export async function createClassCode(
+  code: string,
+): Promise<{ ok: true } | ActionError> {
   const gate = await requireAdmin();
   if ("error" in gate) return gate;
 
@@ -45,10 +52,13 @@ export async function createClassCode(code: string) {
   if (error) return { error: error.message };
 
   revalidatePath("/admin/codigos");
-  return { ok: true as const };
+  return { ok: true };
 }
 
-export async function toggleClassCode(id: string, active: boolean) {
+export async function toggleClassCode(
+  id: string,
+  active: boolean,
+): Promise<{ ok: true } | ActionError> {
   const gate = await requireAdmin();
   if ("error" in gate) return gate;
 
@@ -61,5 +71,5 @@ export async function toggleClassCode(id: string, active: boolean) {
   if (error) return { error: error.message };
 
   revalidatePath("/admin/codigos");
-  return { ok: true as const };
+  return { ok: true };
 }
